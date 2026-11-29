@@ -1,0 +1,1222 @@
+[
+  {
+    "component_id": "spur_gear_01",
+    "category": "spur_gear",
+    "name": "Standard Spur Gear 16T m2.0",
+    "brep_valid": true,
+    "volume_mm3": 8504.742402431199,
+    "bounding_box": {
+      "xmin": -17.925715019768262,
+      "xmax": 17.925715019768262,
+      "ymin": -17.925715019768262,
+      "ymax": 17.925715019768262,
+      "zmin": 0.0,
+      "zmax": 12.000000000000004,
+      "dx": 35.851430039536524,
+      "dy": 35.851430039536524,
+      "dz": 12.000000000000004
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 36.0,
+      "pitch_diameter": 32.0,
+      "root_diameter": 31.0,
+      "face_width": 12.0,
+      "bore": 10.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 16,
+      "module": 2.0,
+      "keyway": true,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_01\\spur_gear_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_01\\spur_gear_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973262.9900658
+  },
+  {
+    "component_id": "spur_gear_02",
+    "category": "spur_gear",
+    "name": "Spur Gear 24T m1.5",
+    "brep_valid": true,
+    "volume_mm3": 8809.083921292866,
+    "bounding_box": {
+      "xmin": -19.461470478116354,
+      "xmax": 19.461470478116354,
+      "ymin": -19.461470478116354,
+      "ymax": 19.461470478116354,
+      "zmin": 0.0,
+      "zmax": 10.000000000000004,
+      "dx": 38.92294095623271,
+      "dy": 38.92294095623271,
+      "dz": 10.000000000000004
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 39.0,
+      "pitch_diameter": 36.0,
+      "root_diameter": 35.25,
+      "face_width": 10.0,
+      "bore": 12.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 24,
+      "module": 1.5,
+      "keyway": true,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_02\\spur_gear_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_02\\spur_gear_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973265.380441
+  },
+  {
+    "component_id": "spur_gear_03",
+    "category": "spur_gear",
+    "name": "Hubbed Spur Gear 36T m1.0",
+    "brep_valid": true,
+    "volume_mm3": 8814.243087182595,
+    "bounding_box": {
+      "xmin": -18.98243437345396,
+      "xmax": 18.98243437345396,
+      "ymin": -18.98243437345396,
+      "ymax": 18.98243437345396,
+      "zmin": 0.0,
+      "zmax": 14.0,
+      "dx": 37.96486874690792,
+      "dy": 37.96486874690792,
+      "dz": 14.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 38.0,
+      "pitch_diameter": 36.0,
+      "root_diameter": 35.5,
+      "face_width": 14.0,
+      "bore": 10.0,
+      "hub_diameter": 20.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 36,
+      "module": 1.0,
+      "hub": true,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_03\\spur_gear_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_03\\spur_gear_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973269.2379928
+  },
+  {
+    "component_id": "spur_gear_04",
+    "category": "spur_gear",
+    "name": "Transmission Spur Gear 44T m1.5",
+    "brep_valid": true,
+    "volume_mm3": 46635.97852293267,
+    "bounding_box": {
+      "xmin": -34.47823709487761,
+      "xmax": 34.478237094877606,
+      "ymin": -34.47823709487761,
+      "ymax": 34.47823709487761,
+      "zmin": 0.0,
+      "zmax": 20.0,
+      "dx": 68.95647418975523,
+      "dy": 68.95647418975523,
+      "dz": 20.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 69.0,
+      "pitch_diameter": 66.0,
+      "root_diameter": 65.25,
+      "face_width": 20.0,
+      "bore": 20.0,
+      "hub_diameter": 35.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 44,
+      "module": 1.5,
+      "keyway": true,
+      "hub": true,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_04\\spur_gear_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_04\\spur_gear_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973273.710233
+  },
+  {
+    "component_id": "helical_gear_01",
+    "category": "helical_gear",
+    "name": "Helical Pinion 18T 15deg",
+    "brep_valid": true,
+    "volume_mm3": 6742.387956062839,
+    "bounding_box": {
+      "xmin": -15.000000202558121,
+      "xmax": 15.0000000361021,
+      "ymin": -15.000000100000033,
+      "ymax": 15.000000100000001,
+      "zmin": -1e-07,
+      "zmax": 15.000000100000015,
+      "dx": 30.00000023866022,
+      "dy": 30.000000200000034,
+      "dz": 15.000000200000015
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 30.0,
+      "pitch_diameter": 27.0,
+      "face_width": 15.0,
+      "bore": 12.0,
+      "helix_angle_deg": 15.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 18,
+      "helix_angle": 15.0,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_01\\helical_gear_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_01\\helical_gear_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973279.5848284
+  },
+  {
+    "component_id": "helical_gear_02",
+    "category": "helical_gear",
+    "name": "Left-Hand Helical Gear 28T 20deg",
+    "brep_valid": true,
+    "volume_mm3": 9248.250899349043,
+    "bounding_box": {
+      "xmin": -18.7500001445536,
+      "xmax": 18.750000081055386,
+      "ymin": -18.7500000810554,
+      "ymax": 18.750000144553642,
+      "zmin": -1.0000000102695629e-07,
+      "zmax": 12.000000100000024,
+      "dx": 37.500000225608986,
+      "dy": 37.50000022560904,
+      "dz": 12.000000200000025
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 37.5,
+      "pitch_diameter": 35.0,
+      "face_width": 12.0,
+      "bore": 15.0,
+      "helix_angle_deg": -20.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 28,
+      "helix_angle": -20.0,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_02\\helical_gear_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_02\\helical_gear_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973289.0373886
+  },
+  {
+    "component_id": "helical_gear_03",
+    "category": "helical_gear",
+    "name": "High-Angle Helical Gear 32T 25deg",
+    "brep_valid": true,
+    "volume_mm3": 31013.493369359436,
+    "bounding_box": {
+      "xmin": -25.500000411982057,
+      "xmax": 25.500000411976327,
+      "ymin": -25.500000493325498,
+      "ymax": 25.50000041198206,
+      "zmin": -1.0000002220446049e-07,
+      "zmax": 24.0,
+      "dx": 51.00000082395839,
+      "dy": 51.00000090530756,
+      "dz": 24.000000100000022
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 51.0,
+      "pitch_diameter": 48.0,
+      "face_width": 24.0,
+      "bore": 16.0,
+      "helix_angle_deg": 25.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 32,
+      "helix_angle": 25.0,
+      "hub": true,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_03\\helical_gear_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_03\\helical_gear_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973302.281204
+  },
+  {
+    "component_id": "helical_gear_04",
+    "category": "helical_gear",
+    "name": "Fine-Pitch Helical Gear 40T 15deg",
+    "brep_valid": true,
+    "volume_mm3": 10864.563675580572,
+    "bounding_box": {
+      "xmin": -20.99999805502922,
+      "xmax": 20.999997867775832,
+      "ymin": -20.999997867775825,
+      "ymax": 20.99999805502923,
+      "zmin": -1.0000000355271367e-07,
+      "zmax": 10.000000100000042,
+      "dx": 41.999995922805056,
+      "dy": 41.999995922805056,
+      "dz": 10.000000200000045
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 42.0,
+      "pitch_diameter": 40.0,
+      "face_width": 10.0,
+      "bore": 14.0,
+      "helix_angle_deg": -15.0
+    },
+    "ground_truth_features": {
+      "tooth_count": 40,
+      "helix_angle": -15.0,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_04\\helical_gear_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_04\\helical_gear_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973317.2105918
+  },
+  {
+    "component_id": "flange_01",
+    "category": "flange",
+    "name": "4-Bolt Pipe Flange 90mm",
+    "brep_valid": true,
+    "volume_mm3": 76654.86074759095,
+    "bounding_box": {
+      "xmin": -45.0,
+      "xmax": 45.0,
+      "ymin": -45.0,
+      "ymax": 45.0,
+      "zmin": 0.0,
+      "zmax": 22.0,
+      "dx": 90.0,
+      "dy": 90.0,
+      "dz": 22.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 90.0,
+      "bore": 30.0,
+      "thickness": 22.0,
+      "flange_thickness": 12.0,
+      "boss_diameter": 50.0,
+      "bcd": 65.0
+    },
+    "ground_truth_features": {
+      "bolt_count": 4,
+      "bolt_diameter": 10.0,
+      "holes": 5
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_01\\flange_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_01\\flange_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973317.9380352
+  },
+  {
+    "component_id": "flange_02",
+    "category": "flange",
+    "name": "6-Bolt Industrial Flange 110mm",
+    "brep_valid": true,
+    "volume_mm3": 130693.39598198904,
+    "bounding_box": {
+      "xmin": -55.0,
+      "xmax": 55.0,
+      "ymin": -55.0,
+      "ymax": 55.0,
+      "zmin": 0.0,
+      "zmax": 26.0,
+      "dx": 110.0,
+      "dy": 110.0,
+      "dz": 26.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 110.0,
+      "bore": 40.0,
+      "thickness": 26.0,
+      "flange_thickness": 14.0,
+      "boss_diameter": 65.0,
+      "bcd": 85.0
+    },
+    "ground_truth_features": {
+      "bolt_count": 6,
+      "bolt_diameter": 12.0,
+      "holes": 7
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_02\\flange_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_02\\flange_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973318.77107
+  },
+  {
+    "component_id": "flange_03",
+    "category": "flange",
+    "name": "8-Bolt Heavy Flange 130mm",
+    "brep_valid": true,
+    "volume_mm3": 198067.2066327124,
+    "bounding_box": {
+      "xmin": -65.0,
+      "xmax": 65.0,
+      "ymin": -65.0,
+      "ymax": 65.0,
+      "zmin": 0.0,
+      "zmax": 31.0,
+      "dx": 130.0,
+      "dy": 130.0,
+      "dz": 31.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 130.0,
+      "bore": 50.0,
+      "thickness": 31.0,
+      "flange_thickness": 16.0,
+      "boss_diameter": 75.0,
+      "bcd": 100.0
+    },
+    "ground_truth_features": {
+      "bolt_count": 8,
+      "bolt_diameter": 14.0,
+      "holes": 9
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_03\\flange_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_03\\flange_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973319.721286
+  },
+  {
+    "component_id": "flange_04",
+    "category": "flange",
+    "name": "12-Bolt High-Pressure Flange 160mm",
+    "brep_valid": true,
+    "volume_mm3": 344329.55040772876,
+    "bounding_box": {
+      "xmin": -80.0,
+      "xmax": 80.0,
+      "ymin": -80.0,
+      "ymax": 80.0,
+      "zmin": 0.0,
+      "zmax": 38.0,
+      "dx": 160.0,
+      "dy": 160.0,
+      "dz": 38.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 160.0,
+      "bore": 65.0,
+      "thickness": 38.0,
+      "flange_thickness": 18.0,
+      "boss_diameter": 95.0,
+      "bcd": 125.0
+    },
+    "ground_truth_features": {
+      "bolt_count": 12,
+      "bolt_diameter": 14.0,
+      "holes": 13
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_04\\flange_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_04\\flange_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973320.9433117
+  },
+  {
+    "component_id": "stepped_shaft_01",
+    "category": "stepped_shaft",
+    "name": "Two-Stage Drive Shaft",
+    "brep_valid": true,
+    "volume_mm3": 42018.80174176349,
+    "bounding_box": {
+      "xmin": -12.5,
+      "xmax": 12.5,
+      "ymin": -12.5,
+      "ymax": 12.5,
+      "zmin": 0.0,
+      "zmax": 100.0,
+      "dx": 25.0,
+      "dy": 25.0,
+      "dz": 100.0
+    },
+    "ground_truth_dimensions": {
+      "length": 100.0,
+      "max_diameter": 25.0,
+      "min_diameter": 20.0,
+      "stage_count": 2
+    },
+    "ground_truth_features": {
+      "stage_count": 2,
+      "holes": 0
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_01\\stepped_shaft_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_01\\stepped_shaft_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973321.473664
+  },
+  {
+    "component_id": "stepped_shaft_02",
+    "category": "stepped_shaft",
+    "name": "Three-Stage Shaft with Snap-Ring Groove",
+    "brep_valid": true,
+    "volume_mm3": 42190.018541384125,
+    "bounding_box": {
+      "xmin": -12.5,
+      "xmax": 12.5,
+      "ymin": -12.5,
+      "ymax": 12.5,
+      "zmin": 0.0,
+      "zmax": 120.0,
+      "dx": 25.0,
+      "dy": 25.0,
+      "dz": 120.0
+    },
+    "ground_truth_dimensions": {
+      "length": 120.0,
+      "max_diameter": 25.0,
+      "min_diameter": 15.0,
+      "stage_count": 3
+    },
+    "ground_truth_features": {
+      "stage_count": 3,
+      "grooves": 1,
+      "holes": 0
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_02\\stepped_shaft_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_02\\stepped_shaft_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973322.0976381
+  },
+  {
+    "component_id": "stepped_shaft_03",
+    "category": "stepped_shaft",
+    "name": "Four-Stage Transmission Spindle",
+    "brep_valid": true,
+    "volume_mm3": 60601.32228774713,
+    "bounding_box": {
+      "xmin": -15.0,
+      "xmax": 15.0,
+      "ymin": -15.0,
+      "ymax": 15.0,
+      "zmin": 0.0,
+      "zmax": 130.0,
+      "dx": 30.0,
+      "dy": 30.0,
+      "dz": 130.0
+    },
+    "ground_truth_dimensions": {
+      "length": 130.0,
+      "max_diameter": 30.0,
+      "min_diameter": 18.0,
+      "stage_count": 4
+    },
+    "ground_truth_features": {
+      "stage_count": 4,
+      "keyways": 1,
+      "holes": 0
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_03\\stepped_shaft_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_03\\stepped_shaft_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973322.6823084
+  },
+  {
+    "component_id": "stepped_shaft_04",
+    "category": "stepped_shaft",
+    "name": "Heavy Four-Stage Machine Shaft",
+    "brep_valid": true,
+    "volume_mm3": 137902.56572381416,
+    "bounding_box": {
+      "xmin": -22.5,
+      "xmax": 22.5,
+      "ymin": -22.5,
+      "ymax": 22.5,
+      "zmin": 0.0,
+      "zmax": 160.0,
+      "dx": 45.0,
+      "dy": 45.0,
+      "dz": 160.0
+    },
+    "ground_truth_dimensions": {
+      "length": 160.0,
+      "max_diameter": 45.0,
+      "min_diameter": 25.0,
+      "stage_count": 4
+    },
+    "ground_truth_features": {
+      "stage_count": 4,
+      "grooves": 1,
+      "holes": 0
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_04\\stepped_shaft_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_04\\stepped_shaft_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973323.297216
+  },
+  {
+    "component_id": "bearing_01",
+    "category": "bearing",
+    "name": "Deep Groove Ball Bearing 6000",
+    "brep_valid": true,
+    "volume_mm3": 3186.8472095091847,
+    "bounding_box": {
+      "xmin": -13.0,
+      "xmax": 13.0,
+      "ymin": -13.0,
+      "ymax": 13.0,
+      "zmin": 0.0,
+      "zmax": 8.0,
+      "dx": 26.0,
+      "dy": 26.0,
+      "dz": 8.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 26.0,
+      "bore": 10.0,
+      "width": 8.0
+    },
+    "ground_truth_features": {
+      "ball_count": 6,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_01\\bearing_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_01\\bearing_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973324.3513882
+  },
+  {
+    "component_id": "bearing_02",
+    "category": "bearing",
+    "name": "Deep Groove Ball Bearing 6202",
+    "brep_valid": true,
+    "volume_mm3": 7607.271307312947,
+    "bounding_box": {
+      "xmin": -17.5,
+      "xmax": 17.5,
+      "ymin": -17.5,
+      "ymax": 17.5,
+      "zmin": 0.0,
+      "zmax": 11.0,
+      "dx": 35.0,
+      "dy": 35.0,
+      "dz": 11.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 35.0,
+      "bore": 15.0,
+      "width": 11.0
+    },
+    "ground_truth_features": {
+      "ball_count": 7,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_02\\bearing_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_02\\bearing_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973325.4654326
+  },
+  {
+    "component_id": "bearing_03",
+    "category": "bearing",
+    "name": "Deep Groove Ball Bearing 6204",
+    "brep_valid": true,
+    "volume_mm3": 17517.05720505498,
+    "bounding_box": {
+      "xmin": -23.5,
+      "xmax": 23.5,
+      "ymin": -23.5,
+      "ymax": 23.5,
+      "zmin": 0.0,
+      "zmax": 14.0,
+      "dx": 47.0,
+      "dy": 47.0,
+      "dz": 14.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 47.0,
+      "bore": 20.0,
+      "width": 14.0
+    },
+    "ground_truth_features": {
+      "ball_count": 8,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_03\\bearing_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_03\\bearing_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973326.587296
+  },
+  {
+    "component_id": "bearing_04",
+    "category": "bearing",
+    "name": "Heavy Ball Bearing 6306",
+    "brep_valid": true,
+    "volume_mm3": 56305.743873212676,
+    "bounding_box": {
+      "xmin": -36.0,
+      "xmax": 36.0,
+      "ymin": -36.0,
+      "ymax": 36.0,
+      "zmin": 0.0,
+      "zmax": 19.0,
+      "dx": 72.0,
+      "dy": 72.0,
+      "dz": 19.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 72.0,
+      "bore": 30.0,
+      "width": 19.0
+    },
+    "ground_truth_features": {
+      "ball_count": 8,
+      "holes": 1
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_04\\bearing_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_04\\bearing_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973327.732527
+  },
+  {
+    "component_id": "bracket_01",
+    "category": "bracket",
+    "name": "Standard L-Bracket 60x40",
+    "brep_valid": true,
+    "volume_mm3": 37595.75228068101,
+    "bounding_box": {
+      "xmin": -20.0,
+      "xmax": 20.0,
+      "ymin": -8.0,
+      "ymax": 60.0,
+      "zmin": 0.0,
+      "zmax": 60.0,
+      "dx": 40.0,
+      "dy": 68.0,
+      "dz": 60.0
+    },
+    "ground_truth_dimensions": {
+      "width": 40.0,
+      "length": 60.0,
+      "height": 60.0,
+      "thickness": 8.0
+    },
+    "ground_truth_features": {
+      "holes": 4,
+      "type": "L-bracket"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_01\\bracket_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_01\\bracket_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973328.1860843
+  },
+  {
+    "component_id": "bracket_02",
+    "category": "bracket",
+    "name": "Rib-Stiffened Heavy L-Bracket",
+    "brep_valid": true,
+    "volume_mm3": 88797.2036732051,
+    "bounding_box": {
+      "xmin": -25.0,
+      "xmax": 25.0,
+      "ymin": -10.0,
+      "ymax": 80.0,
+      "zmin": 0.0,
+      "zmax": 80.0,
+      "dx": 50.0,
+      "dy": 90.0,
+      "dz": 80.0
+    },
+    "ground_truth_dimensions": {
+      "width": 50.0,
+      "length": 80.0,
+      "height": 80.0,
+      "thickness": 10.0
+    },
+    "ground_truth_features": {
+      "holes": 4,
+      "rib": true,
+      "type": "stiffened_L"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_02\\bracket_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_02\\bracket_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973328.6562774
+  },
+  {
+    "component_id": "bracket_03",
+    "category": "bracket",
+    "name": "Clevis U-Bracket 70x50",
+    "brep_valid": true,
+    "volume_mm3": 61877.68654406067,
+    "bounding_box": {
+      "xmin": -25.0,
+      "xmax": 25.0,
+      "ymin": -35.0,
+      "ymax": 35.0,
+      "zmin": 0.0,
+      "zmax": 58.0,
+      "dx": 50.0,
+      "dy": 70.0,
+      "dz": 58.0
+    },
+    "ground_truth_dimensions": {
+      "width": 50.0,
+      "length": 70.0,
+      "height": 58.0,
+      "thickness": 8.0,
+      "bore": 16.0
+    },
+    "ground_truth_features": {
+      "holes": 1,
+      "type": "U-bracket"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_03\\bracket_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_03\\bracket_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973329.0301213
+  },
+  {
+    "component_id": "bracket_04",
+    "category": "bracket",
+    "name": "Slotted Heavy L-Bracket",
+    "brep_valid": true,
+    "volume_mm3": 99738.05328941537,
+    "bounding_box": {
+      "xmin": -30.0,
+      "xmax": 30.0,
+      "ymin": -10.0,
+      "ymax": 100.0,
+      "zmin": 0.0,
+      "zmax": 70.0,
+      "dx": 60.0,
+      "dy": 110.0,
+      "dz": 70.0
+    },
+    "ground_truth_dimensions": {
+      "width": 60.0,
+      "length": 100.0,
+      "height": 70.0,
+      "thickness": 10.0
+    },
+    "ground_truth_features": {
+      "holes": 4,
+      "type": "slotted_L"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_04\\bracket_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_04\\bracket_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973329.4738915
+  },
+  {
+    "component_id": "plate_01",
+    "category": "plate_with_holes",
+    "name": "Rectangular 5-Hole Mounting Plate",
+    "brep_valid": true,
+    "volume_mm3": 59412.8327574024,
+    "bounding_box": {
+      "xmin": -50.0,
+      "xmax": 50.0,
+      "ymin": -35.0,
+      "ymax": 35.0,
+      "zmin": 0.0,
+      "zmax": 10.0,
+      "dx": 100.0,
+      "dy": 70.0,
+      "dz": 10.0
+    },
+    "ground_truth_dimensions": {
+      "width": 100.0,
+      "length": 70.0,
+      "thickness": 10.0,
+      "central_bore": 32.0
+    },
+    "ground_truth_features": {
+      "holes": 5,
+      "type": "rectangular"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_01\\plate_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_01\\plate_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973330.1521032
+  },
+  {
+    "component_id": "plate_02",
+    "category": "plate_with_holes",
+    "name": "Triangular 4-Hole Flange Plate",
+    "brep_valid": true,
+    "volume_mm3": 53561.763689510095,
+    "bounding_box": {
+      "xmin": -55.00000000000001,
+      "xmax": 55.0,
+      "ymin": -31.754264805429415,
+      "ymax": 63.50852961085883,
+      "zmin": 0.0,
+      "zmax": 12.0,
+      "dx": 110.0,
+      "dy": 95.26279441628824,
+      "dz": 12.0
+    },
+    "ground_truth_dimensions": {
+      "side": 110.0,
+      "thickness": 12.0,
+      "central_bore": 25.0
+    },
+    "ground_truth_features": {
+      "holes": 4,
+      "type": "triangular"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_02\\plate_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_02\\plate_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973330.721264
+  },
+  {
+    "component_id": "plate_03",
+    "category": "plate_with_holes",
+    "name": "Circular 7-Hole Indexing Disc",
+    "brep_valid": true,
+    "volume_mm3": 107442.46875277098,
+    "bounding_box": {
+      "xmin": -57.5,
+      "xmax": 57.5,
+      "ymin": -57.5,
+      "ymax": 57.5,
+      "zmin": 0.0,
+      "zmax": 12.0,
+      "dx": 115.0,
+      "dy": 115.0,
+      "dz": 12.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 115.0,
+      "thickness": 12.0,
+      "central_bore": 35.0
+    },
+    "ground_truth_features": {
+      "holes": 7,
+      "type": "circular"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_03\\plate_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_03\\plate_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973331.4181187
+  },
+  {
+    "component_id": "plate_04",
+    "category": "plate_with_holes",
+    "name": "Multi-Hole Fixture Base Plate 120x90",
+    "brep_valid": true,
+    "volume_mm3": 153941.81484354218,
+    "bounding_box": {
+      "xmin": -60.0,
+      "xmax": 60.0,
+      "ymin": -45.0,
+      "ymax": 45.0,
+      "zmin": 0.0,
+      "zmax": 15.0,
+      "dx": 120.0,
+      "dy": 90.0,
+      "dz": 15.0
+    },
+    "ground_truth_dimensions": {
+      "width": 120.0,
+      "length": 90.0,
+      "thickness": 15.0
+    },
+    "ground_truth_features": {
+      "holes": 9,
+      "type": "grid_pattern"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_04\\plate_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_04\\plate_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973332.1973355
+  },
+  {
+    "component_id": "housing_01",
+    "category": "mechanical_housing",
+    "name": "Pillow Block Bearing Housing",
+    "brep_valid": true,
+    "volume_mm3": 142530.1912897381,
+    "bounding_box": {
+      "xmin": -60.0,
+      "xmax": 60.0,
+      "ymin": -35.000000000000014,
+      "ymax": 35.00000000000001,
+      "zmin": 0.0,
+      "zmax": 63.000000000000014,
+      "dx": 120.0,
+      "dy": 70.00000000000003,
+      "dz": 63.000000000000014
+    },
+    "ground_truth_dimensions": {
+      "width": 120.0,
+      "length": 40.0,
+      "height": 63.0,
+      "bore": 47.0
+    },
+    "ground_truth_features": {
+      "bore": 47.0,
+      "holes": 3,
+      "type": "pillow_block"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_01\\housing_01.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_01\\housing_01.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973332.7817419
+  },
+  {
+    "component_id": "housing_02",
+    "category": "mechanical_housing",
+    "name": "Flanged Cylindrical Bearing Housing",
+    "brep_valid": true,
+    "volume_mm3": 159498.6590227538,
+    "bounding_box": {
+      "xmin": -50.0,
+      "xmax": 50.0,
+      "ymin": -50.0,
+      "ymax": 50.0,
+      "zmin": 0.0,
+      "zmax": 62.0,
+      "dx": 100.0,
+      "dy": 100.0,
+      "dz": 62.0
+    },
+    "ground_truth_dimensions": {
+      "outer_diameter": 100.0,
+      "height": 62.0,
+      "body_diameter": 60.0,
+      "bore": 42.0
+    },
+    "ground_truth_features": {
+      "holes": 5,
+      "type": "flanged_cylindrical"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_02\\housing_02.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_02\\housing_02.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973333.5897503
+  },
+  {
+    "component_id": "housing_03",
+    "category": "mechanical_housing",
+    "name": "Cast Gearbox Enclosure Cover",
+    "brep_valid": true,
+    "volume_mm3": 131352.08407200867,
+    "bounding_box": {
+      "xmin": -55.0,
+      "xmax": 55.0,
+      "ymin": -40.0,
+      "ymax": 40.0,
+      "zmin": 0.0,
+      "zmax": 45.0,
+      "dx": 110.0,
+      "dy": 80.0,
+      "dz": 45.0
+    },
+    "ground_truth_dimensions": {
+      "width": 110.0,
+      "length": 80.0,
+      "height": 45.0,
+      "wall_thickness": 6.0
+    },
+    "ground_truth_features": {
+      "holes": 6,
+      "type": "enclosure"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_03\\housing_03.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_03\\housing_03.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973334.3766024
+  },
+  {
+    "component_id": "housing_04",
+    "category": "mechanical_housing",
+    "name": "Dual-Bearing Support Strut",
+    "brep_valid": true,
+    "volume_mm3": 204657.08264711482,
+    "bounding_box": {
+      "xmin": -70.0,
+      "xmax": 70.0,
+      "ymin": -25.0,
+      "ymax": 25.0,
+      "zmin": 0.0,
+      "zmax": 75.0,
+      "dx": 140.0,
+      "dy": 50.0,
+      "dz": 75.0
+    },
+    "ground_truth_dimensions": {
+      "width": 140.0,
+      "length": 50.0,
+      "height": 75.0,
+      "bore": 30.0
+    },
+    "ground_truth_features": {
+      "bore": 30.0,
+      "holes": 1,
+      "type": "dual_support"
+    },
+    "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_04\\housing_04.step",
+    "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_04\\housing_04.stl",
+    "rendered_views": [
+      "top",
+      "isometric",
+      "side",
+      "oblique"
+    ],
+    "timestamp": 1795973334.8836412
+  }
+]

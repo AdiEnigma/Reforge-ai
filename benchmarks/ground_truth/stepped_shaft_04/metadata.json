@@ -1,0 +1,38 @@
+{
+  "component_id": "stepped_shaft_04",
+  "category": "stepped_shaft",
+  "name": "Heavy Four-Stage Machine Shaft",
+  "brep_valid": true,
+  "volume_mm3": 137902.56572381416,
+  "bounding_box": {
+    "xmin": -22.5,
+    "xmax": 22.5,
+    "ymin": -22.5,
+    "ymax": 22.5,
+    "zmin": 0.0,
+    "zmax": 160.0,
+    "dx": 45.0,
+    "dy": 45.0,
+    "dz": 160.0
+  },
+  "ground_truth_dimensions": {
+    "length": 160.0,
+    "max_diameter": 45.0,
+    "min_diameter": 25.0,
+    "stage_count": 4
+  },
+  "ground_truth_features": {
+    "stage_count": 4,
+    "grooves": 1,
+    "holes": 0
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_04\\stepped_shaft_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_04\\stepped_shaft_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973323.297216
+}

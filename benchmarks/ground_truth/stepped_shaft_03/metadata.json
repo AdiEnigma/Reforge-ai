@@ -1,0 +1,38 @@
+{
+  "component_id": "stepped_shaft_03",
+  "category": "stepped_shaft",
+  "name": "Four-Stage Transmission Spindle",
+  "brep_valid": true,
+  "volume_mm3": 60601.32228774713,
+  "bounding_box": {
+    "xmin": -15.0,
+    "xmax": 15.0,
+    "ymin": -15.0,
+    "ymax": 15.0,
+    "zmin": 0.0,
+    "zmax": 130.0,
+    "dx": 30.0,
+    "dy": 30.0,
+    "dz": 130.0
+  },
+  "ground_truth_dimensions": {
+    "length": 130.0,
+    "max_diameter": 30.0,
+    "min_diameter": 18.0,
+    "stage_count": 4
+  },
+  "ground_truth_features": {
+    "stage_count": 4,
+    "keyways": 1,
+    "holes": 0
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_03\\stepped_shaft_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_03\\stepped_shaft_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973322.6823084
+}

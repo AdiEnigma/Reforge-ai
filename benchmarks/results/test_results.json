@@ -1,0 +1,40 @@
+{
+  "timestamp": 1795974356.8438003,
+  "total_suites_evaluated": 4,
+  "total_suites_passed": 4,
+  "automated_test_pass_rate_pct": 100.0,
+  "suites": [
+    {
+      "suite_name": "Backend Test Suite",
+      "command": "npm test",
+      "passed": true,
+      "returncode": 0,
+      "duration_sec": 2.8,
+      "output_tail": "\u2714 13. Deleting a workbench cleans up database records and filesystem directory (135.4112ms)\n\u2714 14-17. Full HTTP End-to-End Workbench API Lifecycle (Create, Upload Images, Save Snapshot, Resume, Access Control) (159.9899ms)\n\u2139 tests 118\n\u2139 suites 1\n\u2139 pass 118\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 2247.8451"
+    },
+    {
+      "suite_name": "Frontend Test Suite",
+      "command": "npm test",
+      "passed": true,
+      "returncode": 0,
+      "duration_sec": 2.74,
+      "output_tail": "  \u2714 resetWorkspaceLayout purges storage and restores defaults (0.2877ms)\n\u2714 Workspace Layout Manager (9.7742ms)\n\u2139 tests 121\n\u2139 suites 3\n\u2139 pass 121\n\u2139 fail 0\n\u2139 cancelled 0\n\u2139 skipped 0\n\u2139 todo 0\n\u2139 duration_ms 2188.2848"
+    },
+    {
+      "suite_name": "Python CAD Test Suite",
+      "command": "..\\.venv\\Scripts\\python.exe -m pytest tests",
+      "passed": true,
+      "returncode": 0,
+      "duration_sec": 88.77,
+      "output_tail": "tests/test_reconstruction_to_cad.py::test_endpoint_rejects_relative_scale\n  D:\\Downloads\\Reforge-ai\\python-engine\\tests\\test_reconstruction_to_cad.py:252: StarletteDeprecationWarning: 'HTTP_422_UNPROCESSABLE_ENTITY' is deprecated. Use 'HTTP_422_UNPROCESSABLE_CONTENT' instead.\n    out = cad_from_reconstruction_endpoint(payload)\n\n-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html\n================= 307 passed, 5 warnings in 86.98s (0:01:26) ==================\nD:\\Downloads\\Reforge-ai\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    },
+    {
+      "suite_name": "Vision Engine Unit Test Suite",
+      "command": "..\\.venv\\Scripts\\python.exe -m pytest tests/test_opencv_features.py tests/test_tooth_count.py",
+      "passed": true,
+      "returncode": 0,
+      "duration_sec": 1.35,
+      "output_tail": "collected 19 items\n\ntests\\test_opencv_features.py ......                                     [ 31%]\ntests\\test_tooth_count.py .............                                  [100%]\n\n============================= 19 passed in 0.73s ==============================\nD:\\Downloads\\Reforge-ai\\.venv\\Lib\\site-packages\\pytest_asyncio\\plugin.py:306: PytestDeprecationWarning: The configuration option \"asyncio_default_fixture_loop_scope\" is unset.\nThe event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to \"function\" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: \"function\", \"class\", \"module\", \"package\", \"session\". Set it to \"fixture-scope\" to keep the current behavior.\n\n  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))"
+    }
+  ]
+}

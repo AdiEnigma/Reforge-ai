@@ -1,0 +1,38 @@
+{
+  "component_id": "bracket_02",
+  "category": "bracket",
+  "name": "Rib-Stiffened Heavy L-Bracket",
+  "brep_valid": true,
+  "volume_mm3": 88797.2036732051,
+  "bounding_box": {
+    "xmin": -25.0,
+    "xmax": 25.0,
+    "ymin": -10.0,
+    "ymax": 80.0,
+    "zmin": 0.0,
+    "zmax": 80.0,
+    "dx": 50.0,
+    "dy": 90.0,
+    "dz": 80.0
+  },
+  "ground_truth_dimensions": {
+    "width": 50.0,
+    "length": 80.0,
+    "height": 80.0,
+    "thickness": 10.0
+  },
+  "ground_truth_features": {
+    "holes": 4,
+    "rib": true,
+    "type": "stiffened_L"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_02\\bracket_02.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_02\\bracket_02.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973328.6562774
+}

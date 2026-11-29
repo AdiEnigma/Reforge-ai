@@ -1,0 +1,39 @@
+{
+  "component_id": "helical_gear_04",
+  "category": "helical_gear",
+  "name": "Fine-Pitch Helical Gear 40T 15deg",
+  "brep_valid": true,
+  "volume_mm3": 10864.563675580572,
+  "bounding_box": {
+    "xmin": -20.99999805502922,
+    "xmax": 20.999997867775832,
+    "ymin": -20.999997867775825,
+    "ymax": 20.99999805502923,
+    "zmin": -1.0000000355271367e-07,
+    "zmax": 10.000000100000042,
+    "dx": 41.999995922805056,
+    "dy": 41.999995922805056,
+    "dz": 10.000000200000045
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 42.0,
+    "pitch_diameter": 40.0,
+    "face_width": 10.0,
+    "bore": 14.0,
+    "helix_angle_deg": -15.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 40,
+    "helix_angle": -15.0,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_04\\helical_gear_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_04\\helical_gear_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973317.2105918
+}

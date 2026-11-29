@@ -1,0 +1,37 @@
+{
+  "component_id": "bracket_04",
+  "category": "bracket",
+  "name": "Slotted Heavy L-Bracket",
+  "brep_valid": true,
+  "volume_mm3": 99738.05328941537,
+  "bounding_box": {
+    "xmin": -30.0,
+    "xmax": 30.0,
+    "ymin": -10.0,
+    "ymax": 100.0,
+    "zmin": 0.0,
+    "zmax": 70.0,
+    "dx": 60.0,
+    "dy": 110.0,
+    "dz": 70.0
+  },
+  "ground_truth_dimensions": {
+    "width": 60.0,
+    "length": 100.0,
+    "height": 70.0,
+    "thickness": 10.0
+  },
+  "ground_truth_features": {
+    "holes": 4,
+    "type": "slotted_L"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_04\\bracket_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_04\\bracket_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973329.4738915
+}

@@ -1,0 +1,36 @@
+{
+  "component_id": "bearing_01",
+  "category": "bearing",
+  "name": "Deep Groove Ball Bearing 6000",
+  "brep_valid": true,
+  "volume_mm3": 3186.8472095091847,
+  "bounding_box": {
+    "xmin": -13.0,
+    "xmax": 13.0,
+    "ymin": -13.0,
+    "ymax": 13.0,
+    "zmin": 0.0,
+    "zmax": 8.0,
+    "dx": 26.0,
+    "dy": 26.0,
+    "dz": 8.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 26.0,
+    "bore": 10.0,
+    "width": 8.0
+  },
+  "ground_truth_features": {
+    "ball_count": 6,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_01\\bearing_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_01\\bearing_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973324.3513882
+}

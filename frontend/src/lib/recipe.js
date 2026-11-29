@@ -788,7 +788,7 @@ export function buildGearFromRecipe(gear, holes = []) {
   }
 
   const group = new THREE.Group();
-  const shape = gearShape(teeth, outerR, toothHeight, bore, cutouts);
+  const shape = gearShape(teeth, outerR, toothHeight, bore, cutouts, 20, gear.keyway);
 
   if (Math.abs(helixAngle) > 0.01) {
     // Layered twisted extrusions approximate the helix while remaining
@@ -1194,7 +1194,8 @@ export function executeRecipe(recipe) {
   // rolling-ball count instead of routing a bearing through a gear template.
   if (style === "bearing" && recipe?.bearing) {
     body = buildBearingFromRecipe(recipe.bearing);
-
+  } else if (style === "gear" && recipe?.gear) {
+    body = buildGearFromRecipe(recipe.gear, recipe.holes);
   // Runtime Geometry Engine Execution (Non-categorical declarative AST)
   } else if (style === "axial_segments" || (Array.isArray(recipe?.axialSegments) && recipe.axialSegments.length > 0)) {
     const prog = generateGeometryProgram({ geometryRecipe: recipe });

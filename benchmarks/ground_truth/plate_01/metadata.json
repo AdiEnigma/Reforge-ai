@@ -1,0 +1,37 @@
+{
+  "component_id": "plate_01",
+  "category": "plate_with_holes",
+  "name": "Rectangular 5-Hole Mounting Plate",
+  "brep_valid": true,
+  "volume_mm3": 59412.8327574024,
+  "bounding_box": {
+    "xmin": -50.0,
+    "xmax": 50.0,
+    "ymin": -35.0,
+    "ymax": 35.0,
+    "zmin": 0.0,
+    "zmax": 10.0,
+    "dx": 100.0,
+    "dy": 70.0,
+    "dz": 10.0
+  },
+  "ground_truth_dimensions": {
+    "width": 100.0,
+    "length": 70.0,
+    "thickness": 10.0,
+    "central_bore": 32.0
+  },
+  "ground_truth_features": {
+    "holes": 5,
+    "type": "rectangular"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_01\\plate_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_01\\plate_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973330.1521032
+}

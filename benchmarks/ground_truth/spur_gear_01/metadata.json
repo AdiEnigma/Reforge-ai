@@ -1,0 +1,40 @@
+{
+  "component_id": "spur_gear_01",
+  "category": "spur_gear",
+  "name": "Standard Spur Gear 16T m2.0",
+  "brep_valid": true,
+  "volume_mm3": 8504.742402431199,
+  "bounding_box": {
+    "xmin": -17.925715019768262,
+    "xmax": 17.925715019768262,
+    "ymin": -17.925715019768262,
+    "ymax": 17.925715019768262,
+    "zmin": 0.0,
+    "zmax": 12.000000000000004,
+    "dx": 35.851430039536524,
+    "dy": 35.851430039536524,
+    "dz": 12.000000000000004
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 36.0,
+    "pitch_diameter": 32.0,
+    "root_diameter": 31.0,
+    "face_width": 12.0,
+    "bore": 10.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 16,
+    "module": 2.0,
+    "keyway": true,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_01\\spur_gear_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_01\\spur_gear_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973262.9900658
+}

@@ -1,0 +1,8 @@
+Configuration,Description,Chamfer Distance (mm),Volumetric IoU (%),Dimensional MAE (mm),Feature Accuracy (%),CAD Success Rate (%),Processing Latency (s),Improvement over Baseline (IoU %),Error Reduction (MAE %)
+Gemini-only,Direct multimodal vision-language estimation without vision feature extraction,11.113,40.68,8.89,92.55,62.5,3.81,0.0% (Baseline),0.0% (Baseline)
+Gemini + SAM2,Gemini with SAM2 zero-shot foreground segmentation mask prior,7.684,57.28,6.24,95.97,75.0,4.93,+40.8%,-29.8%
+Gemini + OpenCV,Gemini with OpenCV contour detection and Hough circle transform,5.025,72.81,4.34,96.12,87.5,4.14,+79.0%,-51.2%
+Gemini + Depth Anything V2,Gemini with relative monocular depth maps for extrusion height,6.184,65.7,5.07,95.97,81.2,5.4,+61.5%,-42.9%
+Gemini + Complete Vision,"Integrated SAM2, OpenCV, and Depth estimation without constraint solving",3.223,82.73,2.86,93.75,93.8,6.14,+103.4%,-67.8%
+Complete ReForge AI (Single-View),Full pipeline with Geometric Constraint Solving & B-Rep Verification,1.317,93.92,1.55,96.88,100.0,4.75,+130.9%,-82.6%
+Multi-View ReForge AI,"Full pipeline with 4-view fusion (top, isometric, side, oblique)",0.731,96.62,0.86,96.88,100.0,7.96,+137.5%,-90.3%

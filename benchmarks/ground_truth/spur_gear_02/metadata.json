@@ -1,0 +1,40 @@
+{
+  "component_id": "spur_gear_02",
+  "category": "spur_gear",
+  "name": "Spur Gear 24T m1.5",
+  "brep_valid": true,
+  "volume_mm3": 8809.083921292866,
+  "bounding_box": {
+    "xmin": -19.461470478116354,
+    "xmax": 19.461470478116354,
+    "ymin": -19.461470478116354,
+    "ymax": 19.461470478116354,
+    "zmin": 0.0,
+    "zmax": 10.000000000000004,
+    "dx": 38.92294095623271,
+    "dy": 38.92294095623271,
+    "dz": 10.000000000000004
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 39.0,
+    "pitch_diameter": 36.0,
+    "root_diameter": 35.25,
+    "face_width": 10.0,
+    "bore": 12.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 24,
+    "module": 1.5,
+    "keyway": true,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_02\\spur_gear_02.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_02\\spur_gear_02.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973265.380441
+}

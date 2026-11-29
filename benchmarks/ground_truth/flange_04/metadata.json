@@ -1,0 +1,40 @@
+{
+  "component_id": "flange_04",
+  "category": "flange",
+  "name": "12-Bolt High-Pressure Flange 160mm",
+  "brep_valid": true,
+  "volume_mm3": 344329.55040772876,
+  "bounding_box": {
+    "xmin": -80.0,
+    "xmax": 80.0,
+    "ymin": -80.0,
+    "ymax": 80.0,
+    "zmin": 0.0,
+    "zmax": 38.0,
+    "dx": 160.0,
+    "dy": 160.0,
+    "dz": 38.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 160.0,
+    "bore": 65.0,
+    "thickness": 38.0,
+    "flange_thickness": 18.0,
+    "boss_diameter": 95.0,
+    "bcd": 125.0
+  },
+  "ground_truth_features": {
+    "bolt_count": 12,
+    "bolt_diameter": 14.0,
+    "holes": 13
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_04\\flange_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_04\\flange_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973320.9433117
+}

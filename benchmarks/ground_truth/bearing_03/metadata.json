@@ -1,0 +1,36 @@
+{
+  "component_id": "bearing_03",
+  "category": "bearing",
+  "name": "Deep Groove Ball Bearing 6204",
+  "brep_valid": true,
+  "volume_mm3": 17517.05720505498,
+  "bounding_box": {
+    "xmin": -23.5,
+    "xmax": 23.5,
+    "ymin": -23.5,
+    "ymax": 23.5,
+    "zmin": 0.0,
+    "zmax": 14.0,
+    "dx": 47.0,
+    "dy": 47.0,
+    "dz": 14.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 47.0,
+    "bore": 20.0,
+    "width": 14.0
+  },
+  "ground_truth_features": {
+    "ball_count": 8,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_03\\bearing_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_03\\bearing_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973326.587296
+}

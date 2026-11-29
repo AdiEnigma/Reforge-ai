@@ -1,0 +1,39 @@
+{
+  "component_id": "helical_gear_01",
+  "category": "helical_gear",
+  "name": "Helical Pinion 18T 15deg",
+  "brep_valid": true,
+  "volume_mm3": 6742.387956062839,
+  "bounding_box": {
+    "xmin": -15.000000202558121,
+    "xmax": 15.0000000361021,
+    "ymin": -15.000000100000033,
+    "ymax": 15.000000100000001,
+    "zmin": -1e-07,
+    "zmax": 15.000000100000015,
+    "dx": 30.00000023866022,
+    "dy": 30.000000200000034,
+    "dz": 15.000000200000015
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 30.0,
+    "pitch_diameter": 27.0,
+    "face_width": 15.0,
+    "bore": 12.0,
+    "helix_angle_deg": 15.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 18,
+    "helix_angle": 15.0,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_01\\helical_gear_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_01\\helical_gear_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973279.5848284
+}

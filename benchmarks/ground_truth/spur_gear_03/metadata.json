@@ -1,0 +1,41 @@
+{
+  "component_id": "spur_gear_03",
+  "category": "spur_gear",
+  "name": "Hubbed Spur Gear 36T m1.0",
+  "brep_valid": true,
+  "volume_mm3": 8814.243087182595,
+  "bounding_box": {
+    "xmin": -18.98243437345396,
+    "xmax": 18.98243437345396,
+    "ymin": -18.98243437345396,
+    "ymax": 18.98243437345396,
+    "zmin": 0.0,
+    "zmax": 14.0,
+    "dx": 37.96486874690792,
+    "dy": 37.96486874690792,
+    "dz": 14.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 38.0,
+    "pitch_diameter": 36.0,
+    "root_diameter": 35.5,
+    "face_width": 14.0,
+    "bore": 10.0,
+    "hub_diameter": 20.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 36,
+    "module": 1.0,
+    "hub": true,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_03\\spur_gear_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_03\\spur_gear_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973269.2379928
+}

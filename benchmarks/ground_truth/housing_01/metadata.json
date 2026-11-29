@@ -1,0 +1,38 @@
+{
+  "component_id": "housing_01",
+  "category": "mechanical_housing",
+  "name": "Pillow Block Bearing Housing",
+  "brep_valid": true,
+  "volume_mm3": 142530.1912897381,
+  "bounding_box": {
+    "xmin": -60.0,
+    "xmax": 60.0,
+    "ymin": -35.000000000000014,
+    "ymax": 35.00000000000001,
+    "zmin": 0.0,
+    "zmax": 63.000000000000014,
+    "dx": 120.0,
+    "dy": 70.00000000000003,
+    "dz": 63.000000000000014
+  },
+  "ground_truth_dimensions": {
+    "width": 120.0,
+    "length": 40.0,
+    "height": 63.0,
+    "bore": 47.0
+  },
+  "ground_truth_features": {
+    "bore": 47.0,
+    "holes": 3,
+    "type": "pillow_block"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_01\\housing_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_01\\housing_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973332.7817419
+}

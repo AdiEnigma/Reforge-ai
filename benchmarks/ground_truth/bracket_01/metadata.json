@@ -1,0 +1,37 @@
+{
+  "component_id": "bracket_01",
+  "category": "bracket",
+  "name": "Standard L-Bracket 60x40",
+  "brep_valid": true,
+  "volume_mm3": 37595.75228068101,
+  "bounding_box": {
+    "xmin": -20.0,
+    "xmax": 20.0,
+    "ymin": -8.0,
+    "ymax": 60.0,
+    "zmin": 0.0,
+    "zmax": 60.0,
+    "dx": 40.0,
+    "dy": 68.0,
+    "dz": 60.0
+  },
+  "ground_truth_dimensions": {
+    "width": 40.0,
+    "length": 60.0,
+    "height": 60.0,
+    "thickness": 8.0
+  },
+  "ground_truth_features": {
+    "holes": 4,
+    "type": "L-bracket"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_01\\bracket_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_01\\bracket_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973328.1860843
+}

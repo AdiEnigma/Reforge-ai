@@ -1,0 +1,40 @@
+{
+  "component_id": "helical_gear_03",
+  "category": "helical_gear",
+  "name": "High-Angle Helical Gear 32T 25deg",
+  "brep_valid": true,
+  "volume_mm3": 31013.493369359436,
+  "bounding_box": {
+    "xmin": -25.500000411982057,
+    "xmax": 25.500000411976327,
+    "ymin": -25.500000493325498,
+    "ymax": 25.50000041198206,
+    "zmin": -1.0000002220446049e-07,
+    "zmax": 24.0,
+    "dx": 51.00000082395839,
+    "dy": 51.00000090530756,
+    "dz": 24.000000100000022
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 51.0,
+    "pitch_diameter": 48.0,
+    "face_width": 24.0,
+    "bore": 16.0,
+    "helix_angle_deg": 25.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 32,
+    "helix_angle": 25.0,
+    "hub": true,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_03\\helical_gear_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_03\\helical_gear_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973302.281204
+}

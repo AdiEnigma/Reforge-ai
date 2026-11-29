@@ -1,0 +1,37 @@
+{
+  "component_id": "housing_02",
+  "category": "mechanical_housing",
+  "name": "Flanged Cylindrical Bearing Housing",
+  "brep_valid": true,
+  "volume_mm3": 159498.6590227538,
+  "bounding_box": {
+    "xmin": -50.0,
+    "xmax": 50.0,
+    "ymin": -50.0,
+    "ymax": 50.0,
+    "zmin": 0.0,
+    "zmax": 62.0,
+    "dx": 100.0,
+    "dy": 100.0,
+    "dz": 62.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 100.0,
+    "height": 62.0,
+    "body_diameter": 60.0,
+    "bore": 42.0
+  },
+  "ground_truth_features": {
+    "holes": 5,
+    "type": "flanged_cylindrical"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_02\\housing_02.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_02\\housing_02.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973333.5897503
+}

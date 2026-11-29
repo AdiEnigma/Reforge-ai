@@ -1,0 +1,37 @@
+{
+  "component_id": "stepped_shaft_01",
+  "category": "stepped_shaft",
+  "name": "Two-Stage Drive Shaft",
+  "brep_valid": true,
+  "volume_mm3": 42018.80174176349,
+  "bounding_box": {
+    "xmin": -12.5,
+    "xmax": 12.5,
+    "ymin": -12.5,
+    "ymax": 12.5,
+    "zmin": 0.0,
+    "zmax": 100.0,
+    "dx": 25.0,
+    "dy": 25.0,
+    "dz": 100.0
+  },
+  "ground_truth_dimensions": {
+    "length": 100.0,
+    "max_diameter": 25.0,
+    "min_diameter": 20.0,
+    "stage_count": 2
+  },
+  "ground_truth_features": {
+    "stage_count": 2,
+    "holes": 0
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_01\\stepped_shaft_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_01\\stepped_shaft_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973321.473664
+}

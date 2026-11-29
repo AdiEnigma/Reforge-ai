@@ -1,0 +1,42 @@
+{
+  "component_id": "spur_gear_04",
+  "category": "spur_gear",
+  "name": "Transmission Spur Gear 44T m1.5",
+  "brep_valid": true,
+  "volume_mm3": 46635.97852293267,
+  "bounding_box": {
+    "xmin": -34.47823709487761,
+    "xmax": 34.478237094877606,
+    "ymin": -34.47823709487761,
+    "ymax": 34.47823709487761,
+    "zmin": 0.0,
+    "zmax": 20.0,
+    "dx": 68.95647418975523,
+    "dy": 68.95647418975523,
+    "dz": 20.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 69.0,
+    "pitch_diameter": 66.0,
+    "root_diameter": 65.25,
+    "face_width": 20.0,
+    "bore": 20.0,
+    "hub_diameter": 35.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 44,
+    "module": 1.5,
+    "keyway": true,
+    "hub": true,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_04\\spur_gear_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\spur_gear_04\\spur_gear_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973273.710233
+}

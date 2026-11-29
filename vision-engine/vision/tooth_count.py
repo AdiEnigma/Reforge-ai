@@ -189,9 +189,9 @@ def _prepare_signal(signal: np.ndarray, ellipse_scale: Optional[np.ndarray]) -> 
     if ellipse_scale is not None and ellipse_scale.shape == values.shape:
         values = values / np.maximum(ellipse_scale, 1e-6)
 
-    # Remove circle/ellipse/trend harmonics (k < 3) without imposing a tooth count.
+    # Remove circle/ellipse/trend/quad harmonics (k < 6) without imposing a tooth count.
     spectrum = np.fft.rfft(values)
-    spectrum[:3] = 0.0
+    spectrum[:6] = 0.0
     detrended = np.fft.irfft(spectrum, n=len(values)).real
     detrended = _circular_convolve(detrended, 1.4)
     spread = float(np.median(np.abs(detrended - np.median(detrended))))
@@ -240,7 +240,7 @@ def _radial_peak_method(detrended: np.ndarray, noise: float) -> tuple[Optional[i
     peaks = _circular_local_maxima(detrended, threshold, order=2)
     min_separation = max(4, int(round(n / 180.0)))
     peaks = _merge_circular_peaks(peaks, min_separation, n)
-    if len(peaks) < 3:
+    if len(peaks) < 8:
         return None, 0.0, []
     prominences = np.array([detrended[p] - np.median(detrended) for p in peaks])
     confidence = float(np.clip(np.median(prominences) / (noise * 5.0 + 1e-6), 0.0, 1.0))
@@ -250,9 +250,9 @@ def _radial_peak_method(detrended: np.ndarray, noise: float) -> tuple[Optional[i
 def _spectral_method(detrended: np.ndarray) -> tuple[Optional[int], float]:
     n = len(detrended)
     power = np.abs(np.fft.rfft(detrended)) ** 2
-    floor = float(np.median(power[3:n // 2 + 1])) + 1e-9
+    floor = float(np.median(power[6:n // 2 + 1])) + 1e-9
     candidates = []
-    for k in range(3, n // 2):
+    for k in range(8, n // 2):
         if power[k] > power[k - 1] and power[k] >= power[k + 1]:
             candidates.append(k)
     candidates.sort(key=lambda k: power[k], reverse=True)
@@ -260,7 +260,7 @@ def _spectral_method(detrended: np.ndarray) -> tuple[Optional[int], float]:
     chosen = None
     for k in candidates:
         is_harmonic = any(
-            j < k and k % j == 0 and power[j] > 0.42 * power[k]
+            j < k and j >= 8 and k % j == 0 and power[j] > 0.42 * power[k]
             for j in candidates
         )
         if not is_harmonic and power[k] > floor * 2.0:
@@ -304,7 +304,7 @@ def _autocorrelation_method(detrended: np.ndarray) -> tuple[Optional[int], float
         if -0.5 <= offset <= 0.5:
             refined_lag += offset
     count = int(round(n / refined_lag))
-    if count < 3 or count > n // 2:
+    if count < 8 or count > n // 2:
         return None, 0.0
     return count, float(np.clip(center, 0.0, 1.0))
 
@@ -451,7 +451,7 @@ def detect_tooth_count(
             and support_ratio >= 0.6
             and strong_support
         )
-        if reliable:
+        if reliable and voted_count is not None and int(voted_count) >= 8:
             agreed = int(voted_count)
             best_confidence = max(float(m["confidence"]) for m in supporters)
             mean_confidence = float(np.mean([float(m["confidence"]) for m in supporters]))

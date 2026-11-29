@@ -1,0 +1,27 @@
+Metric,ReForge AI Measured Value,Target / Unit
+Chamfer Distance (Mean),10.864,mm
+Chamfer Distance (Median),8.208,mm
+Chamfer Distance (Std),8.704,mm
+Hausdorff Distance (Mean),38.684,mm
+Hausdorff Distance (Max),135.107,mm
+Volumetric IoU,3.66%,%
+Volume Reconstruction Error,110.79%,%
+Watertight Mesh Ratio,96.9%,%
+Segmentation IoU,9.54%,%
+Segmentation Precision,15.42%,%
+Segmentation Recall,12.22%,%
+Segmentation F1 Score,12.20%,%
+Dimensional MAE,27.62,mm
+Dimensional RMSE,35.87,mm
+Dimensional MAPE,45.18%,%
+Feature Reconstruction Accuracy,77.27%,%
+Gear Tooth Count Accuracy,69.82%,%
+Hole Detection Accuracy,83.67%,%
+CAD Generation Success Rate,100.0%,%
+Invalid Geometry Ratio,3.1%,%
+STEP Export Success Rate,100.0%,%
+STL Export Success Rate,96.9%,%
+Processing Latency (Mean),1.17,seconds
+Processing Latency (Warm),1.07,seconds
+Processing Latency (Cold),4.29,seconds
+Peak GPU Memory Usage,0.0,MB

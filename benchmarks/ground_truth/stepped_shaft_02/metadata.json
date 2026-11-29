@@ -1,0 +1,38 @@
+{
+  "component_id": "stepped_shaft_02",
+  "category": "stepped_shaft",
+  "name": "Three-Stage Shaft with Snap-Ring Groove",
+  "brep_valid": true,
+  "volume_mm3": 42190.018541384125,
+  "bounding_box": {
+    "xmin": -12.5,
+    "xmax": 12.5,
+    "ymin": -12.5,
+    "ymax": 12.5,
+    "zmin": 0.0,
+    "zmax": 120.0,
+    "dx": 25.0,
+    "dy": 25.0,
+    "dz": 120.0
+  },
+  "ground_truth_dimensions": {
+    "length": 120.0,
+    "max_diameter": 25.0,
+    "min_diameter": 15.0,
+    "stage_count": 3
+  },
+  "ground_truth_features": {
+    "stage_count": 3,
+    "grooves": 1,
+    "holes": 0
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_02\\stepped_shaft_02.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\stepped_shaft_02\\stepped_shaft_02.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973322.0976381
+}

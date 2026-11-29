@@ -1,0 +1,37 @@
+{
+  "component_id": "housing_03",
+  "category": "mechanical_housing",
+  "name": "Cast Gearbox Enclosure Cover",
+  "brep_valid": true,
+  "volume_mm3": 131352.08407200867,
+  "bounding_box": {
+    "xmin": -55.0,
+    "xmax": 55.0,
+    "ymin": -40.0,
+    "ymax": 40.0,
+    "zmin": 0.0,
+    "zmax": 45.0,
+    "dx": 110.0,
+    "dy": 80.0,
+    "dz": 45.0
+  },
+  "ground_truth_dimensions": {
+    "width": 110.0,
+    "length": 80.0,
+    "height": 45.0,
+    "wall_thickness": 6.0
+  },
+  "ground_truth_features": {
+    "holes": 6,
+    "type": "enclosure"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_03\\housing_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_03\\housing_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973334.3766024
+}

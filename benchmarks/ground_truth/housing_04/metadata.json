@@ -1,0 +1,38 @@
+{
+  "component_id": "housing_04",
+  "category": "mechanical_housing",
+  "name": "Dual-Bearing Support Strut",
+  "brep_valid": true,
+  "volume_mm3": 204657.08264711482,
+  "bounding_box": {
+    "xmin": -70.0,
+    "xmax": 70.0,
+    "ymin": -25.0,
+    "ymax": 25.0,
+    "zmin": 0.0,
+    "zmax": 75.0,
+    "dx": 140.0,
+    "dy": 50.0,
+    "dz": 75.0
+  },
+  "ground_truth_dimensions": {
+    "width": 140.0,
+    "length": 50.0,
+    "height": 75.0,
+    "bore": 30.0
+  },
+  "ground_truth_features": {
+    "bore": 30.0,
+    "holes": 1,
+    "type": "dual_support"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_04\\housing_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\housing_04\\housing_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973334.8836412
+}

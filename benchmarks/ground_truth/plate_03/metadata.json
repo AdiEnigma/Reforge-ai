@@ -1,0 +1,36 @@
+{
+  "component_id": "plate_03",
+  "category": "plate_with_holes",
+  "name": "Circular 7-Hole Indexing Disc",
+  "brep_valid": true,
+  "volume_mm3": 107442.46875277098,
+  "bounding_box": {
+    "xmin": -57.5,
+    "xmax": 57.5,
+    "ymin": -57.5,
+    "ymax": 57.5,
+    "zmin": 0.0,
+    "zmax": 12.0,
+    "dx": 115.0,
+    "dy": 115.0,
+    "dz": 12.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 115.0,
+    "thickness": 12.0,
+    "central_bore": 35.0
+  },
+  "ground_truth_features": {
+    "holes": 7,
+    "type": "circular"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_03\\plate_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_03\\plate_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973331.4181187
+}

@@ -1,0 +1,36 @@
+{
+  "component_id": "bearing_04",
+  "category": "bearing",
+  "name": "Heavy Ball Bearing 6306",
+  "brep_valid": true,
+  "volume_mm3": 56305.743873212676,
+  "bounding_box": {
+    "xmin": -36.0,
+    "xmax": 36.0,
+    "ymin": -36.0,
+    "ymax": 36.0,
+    "zmin": 0.0,
+    "zmax": 19.0,
+    "dx": 72.0,
+    "dy": 72.0,
+    "dz": 19.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 72.0,
+    "bore": 30.0,
+    "width": 19.0
+  },
+  "ground_truth_features": {
+    "ball_count": 8,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_04\\bearing_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bearing_04\\bearing_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973327.732527
+}

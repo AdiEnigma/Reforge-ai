@@ -1,0 +1,36 @@
+{
+  "component_id": "plate_04",
+  "category": "plate_with_holes",
+  "name": "Multi-Hole Fixture Base Plate 120x90",
+  "brep_valid": true,
+  "volume_mm3": 153941.81484354218,
+  "bounding_box": {
+    "xmin": -60.0,
+    "xmax": 60.0,
+    "ymin": -45.0,
+    "ymax": 45.0,
+    "zmin": 0.0,
+    "zmax": 15.0,
+    "dx": 120.0,
+    "dy": 90.0,
+    "dz": 15.0
+  },
+  "ground_truth_dimensions": {
+    "width": 120.0,
+    "length": 90.0,
+    "thickness": 15.0
+  },
+  "ground_truth_features": {
+    "holes": 9,
+    "type": "grid_pattern"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_04\\plate_04.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\plate_04\\plate_04.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973332.1973355
+}

@@ -1,0 +1,40 @@
+{
+  "component_id": "flange_03",
+  "category": "flange",
+  "name": "8-Bolt Heavy Flange 130mm",
+  "brep_valid": true,
+  "volume_mm3": 198067.2066327124,
+  "bounding_box": {
+    "xmin": -65.0,
+    "xmax": 65.0,
+    "ymin": -65.0,
+    "ymax": 65.0,
+    "zmin": 0.0,
+    "zmax": 31.0,
+    "dx": 130.0,
+    "dy": 130.0,
+    "dz": 31.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 130.0,
+    "bore": 50.0,
+    "thickness": 31.0,
+    "flange_thickness": 16.0,
+    "boss_diameter": 75.0,
+    "bcd": 100.0
+  },
+  "ground_truth_features": {
+    "bolt_count": 8,
+    "bolt_diameter": 14.0,
+    "holes": 9
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_03\\flange_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_03\\flange_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973319.721286
+}

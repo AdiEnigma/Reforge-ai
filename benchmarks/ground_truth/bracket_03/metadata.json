@@ -1,0 +1,38 @@
+{
+  "component_id": "bracket_03",
+  "category": "bracket",
+  "name": "Clevis U-Bracket 70x50",
+  "brep_valid": true,
+  "volume_mm3": 61877.68654406067,
+  "bounding_box": {
+    "xmin": -25.0,
+    "xmax": 25.0,
+    "ymin": -35.0,
+    "ymax": 35.0,
+    "zmin": 0.0,
+    "zmax": 58.0,
+    "dx": 50.0,
+    "dy": 70.0,
+    "dz": 58.0
+  },
+  "ground_truth_dimensions": {
+    "width": 50.0,
+    "length": 70.0,
+    "height": 58.0,
+    "thickness": 8.0,
+    "bore": 16.0
+  },
+  "ground_truth_features": {
+    "holes": 1,
+    "type": "U-bracket"
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_03\\bracket_03.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\bracket_03\\bracket_03.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973329.0301213
+}

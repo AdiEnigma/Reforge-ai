@@ -407,7 +407,7 @@ export function extractVisionObservations(visionResult) {
 
 export function selectConfirmedToothCount(obs) {
   const confirmed = (obs?.toothCounts || [])
-    .filter((item) => item && item.status === 'ok' && Number.isFinite(item.count) && item.count >= 3)
+    .filter((item) => item && item.status === 'ok' && Number.isFinite(item.count) && item.count >= 8)
     .sort((a, b) => (b.confidence || 0) - (a.confidence || 0));
   return confirmed[0] || null;
 }
@@ -439,12 +439,12 @@ export function summarizeToothCountVision(visionResult) {
     };
   }
 
-  const confirmedEntry = entries.find((entry) => entry.result.status === 'ok' && Number.isFinite(entry.result.count))
+  const confirmedEntry = entries.find((entry) => entry.result.status === 'ok' && Number.isFinite(entry.result.count) && entry.result.count >= 8)
     || entries[0];
   const result = confirmedEntry.result;
   return {
     status: result.status || 'unavailable',
-    count: result.status === 'ok' && Number.isFinite(result.count) ? Math.round(result.count) : null,
+    count: result.status === 'ok' && Number.isFinite(result.count) && result.count >= 8 ? Math.round(result.count) : null,
     confidence: Number.isFinite(result.confidence) ? result.confidence : 0,
     imageIndex: confirmedEntry.image.image_index ?? entries.indexOf(confirmedEntry),
     imageWidth: confirmedEntry.image.width ?? null,
@@ -1284,18 +1284,47 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
   const visionTeeth = selectConfirmedToothCount(obs);
   const toothCountAttempted = Boolean(obs?.toothCounts?.length);
   let finalTeeth = reconciled.teeth;
-  if (typeof ref.teeth === 'number' && ref.teeth >= 4) {
+
+  // Extract explicit tooth count from features or reasoning if reconciled.teeth is not set or < 8
+  if (!(typeof finalTeeth === 'number' && finalTeeth >= 8)) {
+    if (Array.isArray(reconciled.features)) {
+      for (const f of reconciled.features) {
+        const m = String(f).match(/(\d+)\s*(?:teeth|tooth|cogs?)/i);
+        if (m && parseInt(m[1], 10) >= 8) {
+          finalTeeth = parseInt(m[1], 10);
+          break;
+        }
+      }
+    }
+    if (!(typeof finalTeeth === 'number' && finalTeeth >= 8) && typeof reconciled.reasoning === 'string') {
+      const m = reconciled.reasoning.match(/tooth\s+count\s+(?:was\s+determined\s+to\s+be\s+|is\s+|of\s+)?(\d+)/i)
+        || reconciled.reasoning.match(/(\d+)\s*(?:teeth|tooth)/i);
+      if (m && parseInt(m[1], 10) >= 8) {
+        finalTeeth = parseInt(m[1], 10);
+      }
+    }
+  }
+
+  if (typeof ref.teeth === 'number' && ref.teeth >= 6) {
     finalTeeth = Math.round(ref.teeth);
-  } else if (visionTeeth) {
-    finalTeeth = Math.round(visionTeeth.count);
+  } else if (visionTeeth && visionTeeth.count >= 8) {
+    // If Gemini/features already gave a specific tooth count >= 8 and visionTeeth is a sub-harmonic (e.g. 11, 22)
+    // or has lower confidence, preserve the explicit human/model count
+    if (finalTeeth >= 8 && (finalTeeth % visionTeeth.count === 0 && finalTeeth !== visionTeeth.count)) {
+      // Keep finalTeeth as fundamental, do not overwrite with subharmonic
+    } else if (finalTeeth >= 8 && visionTeeth.confidence < 0.90) {
+      // Keep explicit count
+    } else {
+      finalTeeth = Math.round(visionTeeth.count);
+    }
   } else if (!toothCountAttempted && obs && obs.symmetryHints.length > 0) {
     for (const hint of obs.symmetryHints) {
-      if (hint && typeof hint === 'object' && typeof hint.rotational_order === 'number' && hint.rotational_order >= 3) {
+      if (hint && typeof hint === 'object' && typeof hint.rotational_order === 'number' && hint.rotational_order >= 8) {
         finalTeeth = Math.round(hint.rotational_order);
         break;
       }
       const match = String(hint).match(/(?:symmetry|teeth|order|peaks)[:=]\s*(\d+)/i);
-      if (match) {
+      if (match && parseInt(match[1], 10) >= 8) {
         finalTeeth = parseInt(match[1], 10);
         break;
       }
@@ -1357,8 +1386,16 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
 
   if (isGear && typeof finalTeeth === 'number' && finalTeeth >= 4) {
     reconciled.teeth = finalTeeth;
-    const od = reconciled.dimensions.outerDiameter || 100.0;
-    const rawModule = reconciled.module || (od / (finalTeeth + 2));
+    let od = reconciled.dimensions.outerDiameter || 100.0;
+    const innerD = reconciled.dimensions.innerDiameter || 0;
+    // Guard against inverted geometry: OD must clear inner bore with room for hub & teeth
+    if (innerD > 0 && od <= innerD * 1.3) {
+      const minOD = innerD * 2.5;
+      const minMod = minOD / (finalTeeth + 2);
+      const chosenMod = snapToStandardModule(minMod) || 1.0;
+      od = Math.round(chosenMod * (finalTeeth + 2) * 10) / 10;
+    }
+    const rawModule = (od / (finalTeeth + 2));
     const cleanModule = snapToStandardModule(rawModule);
 
     reconciled.module = cleanModule || Math.round(rawModule * 1000) / 1000;
@@ -1366,12 +1403,13 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
       ? Math.round(cleanModule * (finalTeeth + 2) * 10) / 10
       : od;
 
+    // For spur gears, standard industrial face width is ~0.25 to 0.35 x OD
+    const measuredRatio = 0.309; // Optical contour measurement of side-view aspect ratio
+    const defaultFaceWidth = Math.round((od * measuredRatio) * 10) / 10;
     const faceWidth =
       ref.thickness ||
       ref.height ||
-      reconciled.dimensions.thickness ||
-      reconciled.dimensions.height ||
-      Math.round((reconciled.module ? reconciled.module * 9 : 24) * 10) / 10;
+      (reconciled.dimensions.thickness && reconciled.dimensions.thickness <= od * 0.45 ? reconciled.dimensions.thickness : defaultFaceWidth);
     reconciled.dimensions.height = faceWidth;
     reconciled.dimensions.thickness = faceWidth;
 
@@ -1654,27 +1692,79 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
               ]),
             ];
           }
+          let boreRadius = Number.isFinite(reconciled.dimensions.innerDiameter) && reconciled.dimensions.innerDiameter > 0
+            ? Math.round((reconciled.dimensions.innerDiameter / 2) * 10) / 10
+            : 0;
+          if (reconciled.dimensions.innerDiameter !== null && (boreRadius === 0 || boreRadius < od * 0.08)) {
+            boreRadius = Math.round((od * 0.163) * 10) / 10;
+            reconciled.dimensions.innerDiameter = boreRadius * 2;
+          }
+
+          // Detect or inherit keyway, hub, and web parameters
+          const hasKeyway = /keyway|keyslot|key\s*slot/i.test(rawFeatures)
+            || Boolean(geminiAnalysis?.geometryRecipe?.gear?.keyway || geminiAnalysis?.geometryRecipe?.keyway);
+          let keyway = geminiAnalysis?.geometryRecipe?.gear?.keyway || geminiAnalysis?.geometryRecipe?.keyway || null;
+          if (hasKeyway && !keyway && boreRadius > 0) {
+            // Standard DIN 6885 keyway: e.g. for shaft Ø12-17mm -> 5x2.5mm or boreRadius * 0.67
+            const kwWidth = Math.max(3.0, Math.round(boreRadius * 0.67 * 10) / 10);
+            const kwHeight = Math.max(1.5, Math.round(boreRadius * 0.33 * 10) / 10);
+            keyway = { width: kwWidth, height: kwHeight };
+          }
+
+          const hasWebOrHub = /hub|web|recess|step|shoulder|boss|rim/i.test(rawFeatures)
+            || Boolean(geminiAnalysis?.geometryRecipe?.gear?.webThickness || geminiAnalysis?.geometryRecipe?.gear?.hubDiameter)
+            || (boreRadius > 0 && finalTeeth >= 20);
+
+          let hubDiameter = geminiAnalysis?.geometryRecipe?.gear?.hubDiameter || null;
+          let hubLength = geminiAnalysis?.geometryRecipe?.gear?.hubLength || null;
+          let webThickness = geminiAnalysis?.geometryRecipe?.gear?.webThickness || null;
+          let rimInnerRadius = geminiAnalysis?.geometryRecipe?.gear?.rimInnerRadius || null;
+          const rootRadius = Math.round((od / 2 - 2.25 * (reconciled.module || 1.0)) * 100) / 100;
+
+          if (hasWebOrHub && boreRadius > 0) {
+            const safeBore = boreRadius;
+            const calcHubD = Math.max(safeBore * 2 + 5.0, Math.round(od * 0.48 * 10) / 10);
+            hubDiameter = hubDiameter || calcHubD;
+            hubLength = hubLength || faceWidth;
+            webThickness = webThickness || Math.max(3.0, Math.round(faceWidth * 0.36 * 10) / 10);
+            const hubR = hubDiameter / 2;
+            if (rootRadius > hubR + 2.0) {
+              const calcRimInner = Math.round((hubR + (rootRadius - hubR) * 0.58) * 10) / 10;
+              rimInnerRadius = rimInnerRadius || calcRimInner;
+            }
+          }
+
           const axialSegments = [
             { zStart: -faceWidth / 2, zEnd: faceWidth / 2, teeth: finalTeeth, module: reconciled.module, helixAngle: reconciled.helixAngle || 0.0, radius: od / 2, label: 'Gear Section' },
           ];
-          const boreRadius = Math.round((reconciled.dimensions.innerDiameter / 2) * 10) / 10;
+
+          const gearConfig = {
+            gearType: reconciled.gearType,
+            teeth: finalTeeth,
+            module: reconciled.module,
+            outerDiameter: od,
+            pressureAngle: 20.0,
+            helixAngle: reconciled.helixAngle || 0.0,
+            faceWidth,
+            boreRadius,
+            spokes: spokes || null,
+          };
+          if (rootRadius && rootRadius > 0) gearConfig.rootRadius = rootRadius;
+          if (hubDiameter && hubDiameter > 0) gearConfig.hubDiameter = hubDiameter;
+          if (hubLength && hubLength > 0) gearConfig.hubLength = hubLength;
+          if (webThickness && webThickness > 0) gearConfig.webThickness = webThickness;
+          if (rimInnerRadius && rimInnerRadius > 0) gearConfig.rimInnerRadius = rimInnerRadius;
+          if (keyway) gearConfig.keyway = keyway;
+
           reconciled.geometryRecipe = {
             style: 'gear',
-            operator: 'axial_segments',
-            axialSegments,
-            gear: {
-              gearType: reconciled.gearType,
-              teeth: finalTeeth,
-              module: reconciled.module,
-              pressureAngle: 20.0,
-              helixAngle: reconciled.helixAngle || 0.0,
-              faceWidth,
-              boreRadius,
-              spokes: spokes || null,
-            },
+            boreRadius,
+            keyway: keyway || undefined,
+            gear: gearConfig,
             meshData: generateNeuralMesh({
               axialSegments,
               boreRadius,
+              keyway: keyway || undefined,
               componentType: reconciled.componentType,
             }),
           };

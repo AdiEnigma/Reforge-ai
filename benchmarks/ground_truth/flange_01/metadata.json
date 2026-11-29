@@ -1,0 +1,40 @@
+{
+  "component_id": "flange_01",
+  "category": "flange",
+  "name": "4-Bolt Pipe Flange 90mm",
+  "brep_valid": true,
+  "volume_mm3": 76654.86074759095,
+  "bounding_box": {
+    "xmin": -45.0,
+    "xmax": 45.0,
+    "ymin": -45.0,
+    "ymax": 45.0,
+    "zmin": 0.0,
+    "zmax": 22.0,
+    "dx": 90.0,
+    "dy": 90.0,
+    "dz": 22.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 90.0,
+    "bore": 30.0,
+    "thickness": 22.0,
+    "flange_thickness": 12.0,
+    "boss_diameter": 50.0,
+    "bcd": 65.0
+  },
+  "ground_truth_features": {
+    "bolt_count": 4,
+    "bolt_diameter": 10.0,
+    "holes": 5
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_01\\flange_01.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_01\\flange_01.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973317.9380352
+}

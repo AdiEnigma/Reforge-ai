@@ -1,0 +1,39 @@
+{
+  "component_id": "helical_gear_02",
+  "category": "helical_gear",
+  "name": "Left-Hand Helical Gear 28T 20deg",
+  "brep_valid": true,
+  "volume_mm3": 9248.250899349043,
+  "bounding_box": {
+    "xmin": -18.7500001445536,
+    "xmax": 18.750000081055386,
+    "ymin": -18.7500000810554,
+    "ymax": 18.750000144553642,
+    "zmin": -1.0000000102695629e-07,
+    "zmax": 12.000000100000024,
+    "dx": 37.500000225608986,
+    "dy": 37.50000022560904,
+    "dz": 12.000000200000025
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 37.5,
+    "pitch_diameter": 35.0,
+    "face_width": 12.0,
+    "bore": 15.0,
+    "helix_angle_deg": -20.0
+  },
+  "ground_truth_features": {
+    "tooth_count": 28,
+    "helix_angle": -20.0,
+    "holes": 1
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_02\\helical_gear_02.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\helical_gear_02\\helical_gear_02.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973289.0373886
+}

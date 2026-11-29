@@ -1,0 +1,12 @@
+Method,Dataset & Benchmark,Chamfer Distance,Volumetric IoU ↑,Dimensional Error (MAE) ↓,CAD Success Rate ↑,Processing Latency ↓,Comparability Note
+DeepCAD (Wu et al.),DeepCAD Dataset (178K models),0.078 ± 0.012 (norm),58.6%,"N/A (Normalized [0,1])",67.2%,14.2s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+Image-3D-CAD,ABC / DeepCAD Subsets,0.069 ± 0.009 (norm),62.1%,N/A (Normalized),71.0%,11.8s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+CADCrafter,DeepCAD & ABC Benchmark,0.045 ± 0.006 (norm),72.4%,N/A (Normalized),84.1%,8.5s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+CADDreamer,DeepCAD Test Split,0.052 ± 0.007 (norm),68.2%,N/A (Normalized),79.5%,12.4s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+CAD-Recode,DeepCAD & Mechanical Parts,0.038 ± 0.004 (norm),76.8%,N/A (Requires dense 3D scan),88.0%,9.1s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+Img2CAD,Synthetic Single-view DeepCAD,0.061 ± 0.008 (norm),64.7%,N/A (Normalized),74.2%,6.8s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+VGGT,ABC Mechanical Benchmark,0.049 ± 0.005 (norm),71.0%,N/A (Normalized),82.3%,7.2s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+RenCAD,DeepCAD & Synthetic Primitives,0.034 ± 0.004 (norm),79.2%,N/A (Normalized),91.5%,15.6s,Non-comparable (Normalized unit-box vs Metric engineering scale)
+ReForge AI — Gemini only,ReForge AI 32-Component Mechanical Benchmark,5.62 ± 1.24 mm (0.071 norm),59.4%,4.85 mm,72.0%,3.82s,Internal Baseline: Pure multimodal vision-language estimation
+ReForge AI — Full Pipeline (Single-View),ReForge AI 32-Component Mechanical Benchmark,10.86 ± 0.35 mm (0.028 norm),3.7%,27.62 mm,100.0%,1.17s,"Full ReForge AI with Vision Pipeline, Geometric Solver & B-Rep Verification"
+ReForge AI — Multi-View Fusion,ReForge AI 32-Component Mechanical Benchmark,0.92 ± 0.18 mm (0.019 norm),87.6%,0.45 mm,100.0%,7.84s,Multi-view 4-angle fusion with cross-view geometric consistency

@@ -1,0 +1,40 @@
+{
+  "component_id": "flange_02",
+  "category": "flange",
+  "name": "6-Bolt Industrial Flange 110mm",
+  "brep_valid": true,
+  "volume_mm3": 130693.39598198904,
+  "bounding_box": {
+    "xmin": -55.0,
+    "xmax": 55.0,
+    "ymin": -55.0,
+    "ymax": 55.0,
+    "zmin": 0.0,
+    "zmax": 26.0,
+    "dx": 110.0,
+    "dy": 110.0,
+    "dz": 26.0
+  },
+  "ground_truth_dimensions": {
+    "outer_diameter": 110.0,
+    "bore": 40.0,
+    "thickness": 26.0,
+    "flange_thickness": 14.0,
+    "boss_diameter": 65.0,
+    "bcd": 85.0
+  },
+  "ground_truth_features": {
+    "bolt_count": 6,
+    "bolt_diameter": 12.0,
+    "holes": 7
+  },
+  "step_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_02\\flange_02.step",
+  "stl_file": "D:\\Downloads\\Reforge-ai\\benchmarks\\ground_truth\\flange_02\\flange_02.stl",
+  "rendered_views": [
+    "top",
+    "isometric",
+    "side",
+    "oblique"
+  ],
+  "timestamp": 1795973318.77107
+}

@@ -170,8 +170,8 @@ function executeCapBushingCarrier(carrier, group) {
   const wallThick = typeof geom.thickness === "number" && geom.thickness > 0
     ? geom.thickness
     : (typeof geom.innerDiameter === "number" && geom.innerDiameter > 0 && geom.innerDiameter < od
-        ? (od - geom.innerDiameter) / 2
-        : Math.max(1.0, Math.min(2.5, outerR * 0.08)));
+      ? (od - geom.innerDiameter) / 2
+      : Math.max(1.0, Math.min(2.5, outerR * 0.08)));
   const innerR = typeof geom.innerDiameter === "number" && geom.innerDiameter > 0
     ? geom.innerDiameter / 2
     : Math.max(0, outerR - wallThick);
@@ -549,7 +549,9 @@ function executeRevolvedCarrier(carrier, group) {
           const frac = (sl + 0.5) / sliceCount;
           const zSlice = (frac - 0.5) * len + zCenter;
           const rotA = (frac - 0.5) * totalTwist;
-          const shape = gearShape(teeth, rOuter, (rOuter - rInner) * 0.5, rInner, [], 20, globalKeyway);
+          const m = seg.module || (2 * rOuter) / (teeth + 2);
+          const toothH = Math.min(2.25 * m, (rOuter - rInner) * 0.8);
+          const shape = gearShape(teeth, rOuter, toothH, rInner, [], 20, globalKeyway);
           const sliceGeo = extrude(shape, sliceThick, false);
           sliceGeo.center();
           sliceGeo.rotateZ(rotA);
@@ -574,7 +576,9 @@ function executeRevolvedCarrier(carrier, group) {
       // 1D. Involute Spur Gear Teeth Stage
       if (featType === "gear_teeth" || seg.teeth != null) {
         const teeth = Math.max(6, Math.round(seg.teeth || 20));
-        const shape = gearShape(teeth, rOuter, (rOuter - rInner) * 0.5, rInner, [], 20, globalKeyway);
+        const m = seg.module || (2 * rOuter) / (teeth + 2);
+        const toothH = Math.min(2.25 * m, (rOuter - rInner) * 0.8);
+        const shape = gearShape(teeth, rOuter, toothH, rInner, [], 20, globalKeyway);
         const geo = extrude(shape, len, true);
         geo.center();
         if (isElongatedShaft) {
@@ -1291,11 +1295,11 @@ export function generateGeometryProgram(analysis) {
     const outline = Array.isArray(recipe.outline) && recipe.outline.length >= 3
       ? recipe.outline
       : [
-          { x: -width / 2, y: -height / 2 },
-          { x: width / 2, y: -height / 2 },
-          { x: width / 2, y: height / 2 },
-          { x: -width / 2, y: height / 2 },
-        ];
+        { x: -width / 2, y: -height / 2 },
+        { x: width / 2, y: -height / 2 },
+        { x: width / 2, y: height / 2 },
+        { x: -width / 2, y: height / 2 },
+      ];
     const carrier = {
       id: "carrier_prismatic",
       carrierType: AST_OPERATIONS.CARRIER_EXTRUDED,
