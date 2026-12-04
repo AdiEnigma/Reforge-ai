@@ -758,10 +758,17 @@ export function buildGearFromRecipe(gear, holes = []) {
 
   if (gearType === "unknown") {
     // A tooth count alone does not establish a tooth form. Show a neutral
-    // reconstruction and let the confirmation UI select the real builder.
+    // reconstruction (preserving any measured bore) and let confirmation select the builder.
     const group = new THREE.Group();
-    const geo = new THREE.CylinderGeometry(outerR * 0.9, outerR * 0.9, height, 48);
-    geo.rotateX(Math.PI / 2);
+    const neutralR = outerR * 0.9;
+    const geo = bore > 0 && bore < neutralR * 0.95
+      ? extrude(ringShape(neutralR, bore), height, false)
+      : (() => {
+          const g = new THREE.CylinderGeometry(neutralR, neutralR, height, 48);
+          g.rotateX(Math.PI / 2);
+          return g;
+        })();
+    if (bore > 0 && bore < neutralR * 0.95) geo.center();
     const mesh = new THREE.Mesh(geo, matBody);
     mesh.userData = { featureId: "feature-unconfirmed-gear-1", featureType: "unconfirmed_gear_type" };
     group.add(mesh);
@@ -1121,13 +1128,13 @@ export function buildBearingFromRecipe(rawBearing, analysis) {
 
   const outerGeometry = extrude(ringShape(outerR, outerRaceR), b.width);
   outerGeometry.center();
-  const outerRace = new THREE.Mesh(outerGeometry, matDark);
+  const outerRace = new THREE.Mesh(outerGeometry, matBody);
   outerRace.userData = { featureId: "feature-bearing-outer-race", featureType: "outer_race", bearingRole: "outer_race" };
   group.add(outerRace);
 
   const innerGeometry = extrude(ringShape(innerRaceR, boreR), b.width);
   innerGeometry.center();
-  const innerRace = new THREE.Mesh(innerGeometry, matBody);
+  const innerRace = new THREE.Mesh(innerGeometry, matAccent);
   innerRace.userData = { featureId: "feature-bearing-inner-race", featureType: "inner_race", bearingRole: "inner_race" };
   group.add(innerRace);
 
@@ -1178,6 +1185,7 @@ export function buildBearingFromRecipe(rawBearing, analysis) {
     new THREE.CylinderGeometry(boreR * 0.99, boreR * 0.99, b.width * 1.05, 48),
     matHighlight
   );
+  boreHighlight.rotation.x = Math.PI / 2;
   boreHighlight.userData = { featureId: "feature-bearing-bore", featureType: "bore", isHighlightOnly: true };
   boreHighlight.visible = false;
   group.add(boreHighlight);

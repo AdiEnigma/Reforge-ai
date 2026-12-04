@@ -81,3 +81,19 @@ test("double-row shielded bearing renders both rows and face shields", () => {
   assert.equal(countFeatures(model.group, "shield"), 2);
   assert.equal(countFeatures(model.group, "groove"), 4);
 });
+
+test("radial ball bearing bore highlight aligns along extrusion Z axis and races have distinct contrast", () => {
+  const model = buildModel(bearingAnalysis);
+  let outerMat = null;
+  let innerMat = null;
+  let boreHighlight = null;
+  model.group.traverse((node) => {
+    if (node.userData?.bearingRole === "outer_race" && node.userData?.featureType === "outer_race") outerMat = node.material;
+    if (node.userData?.bearingRole === "inner_race" && node.userData?.featureType === "inner_race") innerMat = node.material;
+    if (node.userData?.featureType === "bore") boreHighlight = node;
+  });
+  assert.ok(outerMat && innerMat);
+  assert.notEqual(outerMat, innerMat);
+  assert.ok(boreHighlight);
+  assert.ok(Math.abs(boreHighlight.rotation.x - Math.PI / 2) < 1e-6);
+});

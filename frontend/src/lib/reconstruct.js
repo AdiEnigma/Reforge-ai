@@ -50,16 +50,17 @@ export const COMPONENT_LABELS = {
 export function resolveComponentType(analysis) {
   const raw = String(analysis?.componentType || "other").toLowerCase();
   const featuresStr = Array.isArray(analysis?.features) ? analysis.features.map(f => String(f).toLowerCase()).join(" ") : "";
+
+  // Bearing recipes and explicit rolling-element bearings must never fall
+  // through to the cylinder/shaft or gear builders.
+  const isBearingRecipe = analysis?.geometryRecipe?.style === "bearing" || analysis?.geometryRecipe?.bearing != null;
+  const isBearingType = /\bbearing\b/i.test(raw) && !/\b(housing|pillow|shaft|spindle|bracket|journal)\b/i.test(raw);
+  if (isBearingRecipe || isBearingType) return "bearing";
+
   const rawGearType = analysis?.gearType ?? analysis?.geometryRecipe?.gear?.gearType;
   const gearType = normalizeGearType(rawGearType);
   const hasExplicitGearType = rawGearType != null;
   const isGear = raw.includes("gear") || featuresStr.includes("gear") || featuresStr.includes("teeth") || (typeof analysis?.teeth === "number" && analysis.teeth > 0) || gearType !== "unknown" || analysis?.geometryRecipe?.style === "gear" || analysis?.geometryRecipe?.gear;
-
-  // Bearing recipes and explicit ball-bearing classifications must never fall
-  // through to the cylinder/shaft or gear builders.
-  const isBearingRecipe = analysis?.geometryRecipe?.style === "bearing" || analysis?.geometryRecipe?.bearing != null;
-  const isBallBearingType = /\bball\b.*\bbearing|\bbearing\b.*\bball/i.test(raw);
-  if (isBearingRecipe || isBallBearingType) return "bearing";
 
   // 1. Detect Compound / Cluster Multi-Stage Gear (EXCLUDE pinion shafts and single gears)
   const isExplicitPinionShaft =

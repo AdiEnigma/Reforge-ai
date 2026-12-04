@@ -3479,12 +3479,6 @@ function Workbench() {
                   </div>
                 </div>
 
-                <div className="cad viewport-status" aria-live="polite">
-                  {ready
-                    ? <>● {label}{conf != null ? ` · CONFIDENCE ${conf}%` : ''}{geometrySourceLabel ? ` · ${geometrySourceLabel}` : ''}<br /><span>AI RECONSTRUCTED FROM {images.length} VIEW{images.length === 1 ? '' : 'S'} STAGED{modifiedCount > 0 ? ' · WHAT-IF SCENARIO ACTIVE' : ''}</span></>
-                    : <>● {label || 'NO ANALYSIS'} · {analysis ? stage.toUpperCase() : 'AWAITING SYNTHESIS'}<br /><span>AI GENERATED VIEW · {images.length} VIEW{images.length === 1 ? '' : 'S'} STAGED</span></>}
-                </div>
-
                 <ReconstructionProgress
                   progress={reconstructionProgress}
                   onCancel={cancelReconstruction}
@@ -3553,6 +3547,7 @@ function Workbench() {
                     modelBaseColor={modelBaseColor}
                     viewportBackgroundColor={viewportBackgroundColor}
                     ready={ready}
+                    fallbackImages={images}
                     onOpenImageManager={() => {
                       setSelectedContextTool('components');
                       setActiveLeftTab('components');
@@ -4253,11 +4248,20 @@ function App() {
         activeComponentId,
       };
 
-      // Upload any pending unpersisted image files
+      // Upload any pending unpersisted image files across all components and contexts
       const uploadPromises = [];
-      const primaryImages = rawState.machineryState?.primaryGear?.images || [];
-      const companionImages = rawState.machineryState?.companionGear?.images || [];
-      const allStateImages = [...primaryImages, ...companionImages];
+      const rawMachinery = rawState.machineryState || {};
+      const additionalImages = Array.isArray(rawMachinery.additionalComponents)
+        ? rawMachinery.additionalComponents.flatMap((c) => c?.images || [])
+        : [];
+      const allStateImages = [
+        ...(rawMachinery.primaryGear?.images || []),
+        ...(rawMachinery.companionGear?.images || []),
+        ...additionalImages,
+        ...(rawMachinery.assemblyContext?.images || []),
+        ...(rawMachinery.environmentContext?.images || []),
+        ...(rawMachinery.machineryContext?.images || []),
+      ];
 
       for (const img of allStateImages) {
         if (img?.file instanceof Blob && !img.assetId) {

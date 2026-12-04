@@ -742,6 +742,11 @@ export function resolveGeometryFromVision(visionResult, reference = {}) {
     return ans;
   };
 
+  const refCompLower = String(ref.componentType || '').toLowerCase();
+  const isRefBearing =
+    /\bbearing\b/i.test(refCompLower) &&
+    !/\b(housing|pillow|shaft|spindle|bracket|gear)\b/i.test(refCompLower);
+
   // Check for Gear indicators:
   // 1. Explicit user reference (teeth >= 4)
   // 2. Cross-checked automatic tooth-tip count from the uploaded photograph
@@ -749,7 +754,9 @@ export function resolveGeometryFromVision(visionResult, reference = {}) {
   let detectedTeeth = null;
   const visionTeeth = selectConfirmedToothCount(obs);
   const toothCountAttempted = Boolean(obs?.toothCounts?.length);
-  if (typeof ref.teeth === 'number' && ref.teeth >= 4) {
+  if (isRefBearing) {
+    detectedTeeth = null;
+  } else if (typeof ref.teeth === 'number' && ref.teeth >= 4) {
     detectedTeeth = Math.round(ref.teeth);
   } else if (visionTeeth) {
     detectedTeeth = Math.round(visionTeeth.count);
@@ -1217,6 +1224,14 @@ export function inferDefensibleDimensions(reconciled, obs = null, ref = {}) {
     }
   }
 
+  // 3b. From Bearing Recipe (style: 'bearing')
+  if (recipe.style === 'bearing' || recipe.bearing) {
+    const b = recipe.bearing || {};
+    if (b.outerDiameter > 0) derivedOD = b.outerDiameter;
+    if (b.innerDiameter > 0) derivedBore = b.innerDiameter;
+    if (b.width > 0) derivedLength = b.width;
+  }
+
   // 4. From Optical Observations (OpenCV circles & contours)
   if (!derivedOD && obs?.circles?.length > 0) {
     const primaryCircle = obs.circles[0];
@@ -1228,23 +1243,43 @@ export function inferDefensibleDimensions(reconciled, obs = null, ref = {}) {
   }
 
   // 5. Populate missing dimensions with strongest defensible inference
+  const isBearingDim =
+    !/\b(housing|pillow|shaft|spindle|bracket|gear)\b/i.test(rawCompType) &&
+    (recipe.style === 'bearing' || recipe.bearing != null || /\bbearing\b/i.test(rawCompType));
   const currentOD = reconciled.dimensions.outerDiameter;
-  const currentLen = reconciled.dimensions.length || reconciled.dimensions.height;
+  const currentLen = isBearingDim
+    ? (reconciled.dimensions.thickness || reconciled.dimensions.height || derivedLength)
+    : (reconciled.dimensions.length || reconciled.dimensions.height);
   const currentBore = reconciled.dimensions.innerDiameter;
 
   if (typeof currentOD !== 'number' || !isFinite(currentOD) || currentOD <= 0) {
     reconciled.dimensions.outerDiameter = derivedOD || 45.0;
   }
-  if (typeof currentLen !== 'number' || !isFinite(currentLen) || currentLen <= 0) {
+  if (isBearingDim) {
     const od = reconciled.dimensions.outerDiameter;
-    reconciled.dimensions.length = derivedLength || Math.round(od * 1.8 * 10) / 10;
-    reconciled.dimensions.height = reconciled.dimensions.length;
-  }
-  if (typeof reconciled.dimensions.width !== 'number' || !isFinite(reconciled.dimensions.width) || reconciled.dimensions.width <= 0) {
-    reconciled.dimensions.width = reconciled.dimensions.outerDiameter;
-  }
-  if (typeof reconciled.dimensions.thickness !== 'number' || !isFinite(reconciled.dimensions.thickness) || reconciled.dimensions.thickness <= 0) {
-    reconciled.dimensions.thickness = reconciled.dimensions.length || 25.0;
+    const bearingWidth = (typeof currentLen === 'number' && isFinite(currentLen) && currentLen > 0)
+      ? currentLen
+      : Math.round(od * 0.3 * 10) / 10;
+    reconciled.dimensions.height = bearingWidth;
+    reconciled.dimensions.thickness = bearingWidth;
+    if (typeof reconciled.dimensions.width !== 'number' || !isFinite(reconciled.dimensions.width) || reconciled.dimensions.width <= 0) {
+      reconciled.dimensions.width = od;
+    }
+    if (typeof reconciled.dimensions.length !== 'number' || !isFinite(reconciled.dimensions.length) || reconciled.dimensions.length <= 0) {
+      reconciled.dimensions.length = od;
+    }
+  } else {
+    if (typeof currentLen !== 'number' || !isFinite(currentLen) || currentLen <= 0) {
+      const od = reconciled.dimensions.outerDiameter;
+      reconciled.dimensions.length = derivedLength || Math.round(od * 1.8 * 10) / 10;
+      reconciled.dimensions.height = reconciled.dimensions.length;
+    }
+    if (typeof reconciled.dimensions.width !== 'number' || !isFinite(reconciled.dimensions.width) || reconciled.dimensions.width <= 0) {
+      reconciled.dimensions.width = reconciled.dimensions.outerDiameter;
+    }
+    if (typeof reconciled.dimensions.thickness !== 'number' || !isFinite(reconciled.dimensions.thickness) || reconciled.dimensions.thickness <= 0) {
+      reconciled.dimensions.thickness = reconciled.dimensions.length || 25.0;
+    }
   }
   if (currentBore === null && !derivedBore) {
     reconciled.dimensions.innerDiameter = null;
@@ -1280,72 +1315,110 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
   // Infer defensible dimensions if uncalibrated/null from photograph
   inferDefensibleDimensions(reconciled, obs, ref);
 
-  // 2. Reconcile Teeth Count: User Reference > CV Tooth Count > Legacy Symmetry > Gemini Guess
-  const visionTeeth = selectConfirmedToothCount(obs);
-  const toothCountAttempted = Boolean(obs?.toothCounts?.length);
-  let finalTeeth = reconciled.teeth;
-
-  // Extract explicit tooth count from features or reasoning if reconciled.teeth is not set or < 8
-  if (!(typeof finalTeeth === 'number' && finalTeeth >= 8)) {
-    if (Array.isArray(reconciled.features)) {
-      for (const f of reconciled.features) {
-        const m = String(f).match(/(\d+)\s*(?:teeth|tooth|cogs?)/i);
-        if (m && parseInt(m[1], 10) >= 8) {
-          finalTeeth = parseInt(m[1], 10);
-          break;
-        }
-      }
-    }
-    if (!(typeof finalTeeth === 'number' && finalTeeth >= 8) && typeof reconciled.reasoning === 'string') {
-      const m = reconciled.reasoning.match(/tooth\s+count\s+(?:was\s+determined\s+to\s+be\s+|is\s+|of\s+)?(\d+)/i)
-        || reconciled.reasoning.match(/(\d+)\s*(?:teeth|tooth)/i);
-      if (m && parseInt(m[1], 10) >= 8) {
-        finalTeeth = parseInt(m[1], 10);
-      }
-    }
-  }
-
-  if (typeof ref.teeth === 'number' && ref.teeth >= 6) {
-    finalTeeth = Math.round(ref.teeth);
-  } else if (visionTeeth && visionTeeth.count >= 8) {
-    // If Gemini/features already gave a specific tooth count >= 8 and visionTeeth is a sub-harmonic (e.g. 11, 22)
-    // or has lower confidence, preserve the explicit human/model count
-    if (finalTeeth >= 8 && (finalTeeth % visionTeeth.count === 0 && finalTeeth !== visionTeeth.count)) {
-      // Keep finalTeeth as fundamental, do not overwrite with subharmonic
-    } else if (finalTeeth >= 8 && visionTeeth.confidence < 0.90) {
-      // Keep explicit count
-    } else {
-      finalTeeth = Math.round(visionTeeth.count);
-    }
-  } else if (!toothCountAttempted && obs && obs.symmetryHints.length > 0) {
-    for (const hint of obs.symmetryHints) {
-      if (hint && typeof hint === 'object' && typeof hint.rotational_order === 'number' && hint.rotational_order >= 8) {
-        finalTeeth = Math.round(hint.rotational_order);
-        break;
-      }
-      const match = String(hint).match(/(?:symmetry|teeth|order|peaks)[:=]\s*(\d+)/i);
-      if (match && parseInt(match[1], 10) >= 8) {
-        finalTeeth = parseInt(match[1], 10);
-        break;
-      }
-    }
-  }
-  reconciled.teeth = finalTeeth;
-  if (toothCountAttempted && !visionTeeth && !(typeof ref.teeth === 'number' && ref.teeth >= 4)) {
-    reconciled.uncertainties = [
-      ...new Set([
-        ...(Array.isArray(reconciled.uncertainties) ? reconciled.uncertainties : []),
-        'Automatic tooth count was uncertain; do not treat the reported tooth count as confirmed.',
-      ]),
-    ];
-  }
-
-  // 3. Reconcile Gear Involute Kinematics
   const rawType = String(reconciled.componentType || '').toLowerCase();
   const compTypeLower = rawType;
   const rawFeatures = Array.isArray(reconciled.features)
     ? reconciled.features.map((f) => String(f).toLowerCase()).join(' ')
     : '';
+  const refCompLower = String(ref.componentType || '').toLowerCase();
+  const hasGearKeyword =
+    rawType.includes('gear') ||
+    rawType.includes('pinion') ||
+    rawType.includes('worm') ||
+    rawType.includes('rack') ||
+    refCompLower.includes('gear') ||
+    Boolean(ref.gearType && normalizeGearType(ref.gearType) !== 'unknown') ||
+    Boolean(typeof ref.teeth === 'number' && ref.teeth >= 4);
+  const isBearing =
+    !hasGearKeyword &&
+    !compTypeLower.includes('shaft') &&
+    !compTypeLower.includes('spindle') &&
+    !compTypeLower.includes('housing') &&
+    !compTypeLower.includes('pillow') &&
+    !compTypeLower.includes('bracket') &&
+    (
+      geminiAnalysis?.geometryRecipe?.style === 'bearing' ||
+      geminiAnalysis?.geometryRecipe?.bearing != null ||
+      /\bbearing\b/i.test(compTypeLower) ||
+      /\bbearing\b/i.test(refCompLower) ||
+      (typeof geminiAnalysis?.ballCount === 'number' &&
+        geminiAnalysis.ballCount >= 3 &&
+        (/race|rolling\s*element|open\s*cage|ball/i.test(rawFeatures) ||
+          /\bbearing\b/i.test(String(geminiAnalysis?.reasoning || ''))))
+    );
+
+  // 2. Reconcile Teeth Count: User Reference > CV Tooth Count > Legacy Symmetry > Gemini Guess
+  // Bearings are rolling-element assemblies, never toothed gears, even when CV
+  // detects radial periodicity across balls or cage pockets.
+  const visionTeeth = selectConfirmedToothCount(obs);
+  const toothCountAttempted = Boolean(obs?.toothCounts?.length);
+  let finalTeeth = isBearing ? null : reconciled.teeth;
+
+  if (!isBearing) {
+    // Extract explicit tooth count from features or reasoning if reconciled.teeth is not set or < 8
+    if (!(typeof finalTeeth === 'number' && finalTeeth >= 8)) {
+      if (Array.isArray(reconciled.features)) {
+        for (const f of reconciled.features) {
+          const m = String(f).match(/(\d+)\s*(?:teeth|tooth|cogs?)/i);
+          if (m && parseInt(m[1], 10) >= 8) {
+            finalTeeth = parseInt(m[1], 10);
+            break;
+          }
+        }
+      }
+      if (!(typeof finalTeeth === 'number' && finalTeeth >= 8) && typeof reconciled.reasoning === 'string') {
+        const m = reconciled.reasoning.match(/tooth\s+count\s+(?:was\s+determined\s+to\s+be\s+|is\s+|of\s+)?(\d+)/i)
+          || reconciled.reasoning.match(/(\d+)\s*(?:teeth|tooth)/i);
+        if (m && parseInt(m[1], 10) >= 8) {
+          finalTeeth = parseInt(m[1], 10);
+        }
+      }
+    }
+
+    if (typeof ref.teeth === 'number' && ref.teeth >= 6) {
+      finalTeeth = Math.round(ref.teeth);
+    } else if (visionTeeth && visionTeeth.count >= 8) {
+      // If Gemini/features already gave a specific tooth count >= 8 and visionTeeth is a sub-harmonic (e.g. 11, 22)
+      // or has lower confidence, preserve the explicit human/model count
+      if (finalTeeth >= 8 && (finalTeeth % visionTeeth.count === 0 && finalTeeth !== visionTeeth.count)) {
+        // Keep finalTeeth as fundamental, do not overwrite with subharmonic
+      } else if (finalTeeth >= 8 && visionTeeth.confidence < 0.90) {
+        // Keep explicit count
+      } else {
+        finalTeeth = Math.round(visionTeeth.count);
+      }
+    } else if (!toothCountAttempted && obs && obs.symmetryHints.length > 0) {
+      for (const hint of obs.symmetryHints) {
+        if (hint && typeof hint === 'object' && typeof hint.rotational_order === 'number' && hint.rotational_order >= 8) {
+          finalTeeth = Math.round(hint.rotational_order);
+          break;
+        }
+        const match = String(hint).match(/(?:symmetry|teeth|order|peaks)[:=]\s*(\d+)/i);
+        if (match && parseInt(match[1], 10) >= 8) {
+          finalTeeth = parseInt(match[1], 10);
+          break;
+        }
+      }
+    }
+    reconciled.teeth = finalTeeth;
+    if (toothCountAttempted && !visionTeeth && !(typeof ref.teeth === 'number' && ref.teeth >= 4)) {
+      reconciled.uncertainties = [
+        ...new Set([
+          ...(Array.isArray(reconciled.uncertainties) ? reconciled.uncertainties : []),
+          'Automatic tooth count was uncertain; do not treat the reported tooth count as confirmed.',
+        ]),
+      ];
+    }
+  } else {
+    reconciled.teeth = null;
+    reconciled.module = null;
+    reconciled.gearType = null;
+    reconciled.helixAngle = null;
+    reconciled.coneAngle = null;
+    reconciled.requiresGearTypeConfirmation = false;
+  }
+
+  // 3. Reconcile Gear Involute Kinematics
   const gearTypeEvidence = inferGearType({
     reference: {
       ...ref,
@@ -1356,29 +1429,35 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
   });
   const explicitGearType = gearTypeEvidence.gearType;
   const isBevel =
-    rawType.includes('bevel') ||
-    rawType.includes('miter') ||
-    rawType.includes('conical') ||
-    rawFeatures.includes('bevel') ||
-    rawFeatures.includes('miter') ||
-    rawFeatures.includes('conical') ||
-    geminiAnalysis?.gearType === 'bevel' ||
-    geminiAnalysis?.geometryRecipe?.gear?.gearType === 'bevel' ||
-    explicitGearType === 'bevel';
+    !isBearing && (
+      rawType.includes('bevel') ||
+      rawType.includes('miter') ||
+      rawType.includes('conical') ||
+      rawFeatures.includes('bevel') ||
+      rawFeatures.includes('miter') ||
+      rawFeatures.includes('conical') ||
+      geminiAnalysis?.gearType === 'bevel' ||
+      geminiAnalysis?.geometryRecipe?.gear?.gearType === 'bevel' ||
+      explicitGearType === 'bevel'
+    );
 
   const isWormDirect =
-    rawType.includes('worm') ||
-    rawFeatures.includes('worm') ||
-    geminiAnalysis?.gearType === 'worm';
+    !isBearing && (
+      rawType.includes('worm') ||
+      rawFeatures.includes('worm') ||
+      geminiAnalysis?.gearType === 'worm'
+    );
 
   const isGear =
-    isWormDirect ||
-    rawType.includes('gear') ||
-    rawFeatures.includes('gear') ||
-    rawFeatures.includes('teeth') ||
-    rawFeatures.includes('pinion') ||
-    isBevel ||
-    (typeof finalTeeth === 'number' && finalTeeth >= 4);
+    !isBearing && (
+      isWormDirect ||
+      rawType.includes('gear') ||
+      rawFeatures.includes('gear') ||
+      rawFeatures.includes('teeth') ||
+      rawFeatures.includes('pinion') ||
+      isBevel ||
+      (typeof finalTeeth === 'number' && finalTeeth >= 4)
+    );
 
   if (isGear) {
     reconciled.geometrySource = 'template_gear';
@@ -1784,6 +1863,7 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
     compTypeLower.includes('rod');
 
   let isFlangedShaft =
+    !isBearing &&
     !isPrismatic &&
     ((compTypeLower.includes('flanged') && compTypeLower.includes('shaft')) ||
       compTypeLower.includes('ball spline') ||
@@ -1866,6 +1946,7 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
     reconciled.features = featuresList;
   } else {
     isFlange =
+      !isBearing &&
       !isPrismatic &&
       !isGear &&
       (compTypeLower.includes('flange') ||
@@ -1952,6 +2033,7 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
 
   // 3c. Reconcile Shaft / Spindle Geometry
   const isShaft =
+    !isBearing &&
     !isGear &&
     !isFlange &&
     !isFlangedShaft &&
@@ -2040,6 +2122,7 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
 
   // 3d. Reconcile Prismatic / Extruded Mechanical Components (Brackets, Links, Connecting Rods, Levers, Plates, Mounts, Housings)
   const isExtruded =
+    !isBearing &&
     !isGear &&
     !isFlange &&
     !isShaft &&
@@ -2134,6 +2217,117 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
         // Safe fail-open: keeps extruded outline & holes
       }
     }
+  }
+
+  // 3e. Reconcile Rolling-Element Bearing Geometry
+  if (isBearing) {
+    const rawBearing = geminiAnalysis?.geometryRecipe?.bearing || {};
+    const od = Number(
+      (ref.outerDiameter > 0 && ref.outerDiameter) ||
+      reconciled.dimensions.outerDiameter ||
+      rawBearing.outerDiameter ||
+      40.0
+    );
+    let id = ref.innerDiameter != null
+      ? Number(ref.innerDiameter)
+      : Number(
+          reconciled.dimensions.innerDiameter ??
+          rawBearing.innerDiameter ??
+          Math.round(od * 0.425 * 10) / 10
+        );
+    if (!Number.isFinite(id) || id <= 0 || id >= od) {
+      id = Math.round(od * 0.425 * 10) / 10;
+    }
+    const rows = rawBearing.rows === 2 ? 2 : 1;
+    let widthVal = Number(
+      (ref.thickness > 0 && ref.thickness) ||
+      (ref.height > 0 && ref.height) ||
+      (rawBearing.width > 0 && rawBearing.width) ||
+      (geminiAnalysis?.dimensions?.thickness > 0 && geminiAnalysis.dimensions.thickness) ||
+      (geminiAnalysis?.dimensions?.height > 0 && geminiAnalysis.dimensions.height) ||
+      (reconciled.dimensions.thickness > 0 && reconciled.dimensions.thickness) ||
+      Math.round(od * 0.3 * 10) / 10
+    );
+    const hasExplicitAxialRef = (ref.thickness > 0) || (ref.height > 0) || (ref.length > 0);
+    const maxPlausibleWidthRatio = rows === 2 ? 0.72 : 0.48;
+    if (!hasExplicitAxialRef && widthVal > od * maxPlausibleWidthRatio) {
+      widthVal = Math.round(od * (rows === 2 ? 0.45 : 0.30) * 10) / 10;
+    }
+    const pitchDiameter = (
+      rawBearing.pitchDiameter > id && rawBearing.pitchDiameter < od
+    )
+      ? rawBearing.pitchDiameter
+      : Math.round(((od + id) / 2) * 100) / 100;
+    let ballDiameter = rawBearing.ballDiameter > 0
+      ? rawBearing.ballDiameter
+      : Math.round(((od - id) / 4) * 100) / 100;
+    ballDiameter = Math.min(
+      ballDiameter,
+      Math.min(pitchDiameter - id, od - pitchDiameter) * 0.75
+    );
+    let innerRaceOuterDiameter = rawBearing.innerRaceOuterDiameter > id && rawBearing.innerRaceOuterDiameter < pitchDiameter
+      ? rawBearing.innerRaceOuterDiameter
+      : Math.max(id * 1.01, pitchDiameter - ballDiameter * 0.55);
+    let outerRaceInnerDiameter = rawBearing.outerRaceInnerDiameter > pitchDiameter && rawBearing.outerRaceInnerDiameter < od
+      ? rawBearing.outerRaceInnerDiameter
+      : Math.min(od * 0.99, pitchDiameter + ballDiameter * 0.55);
+    const raceGap = Math.min(pitchDiameter - innerRaceOuterDiameter, outerRaceInnerDiameter - pitchDiameter);
+    if (raceGap > 0) {
+      ballDiameter = Math.min(ballDiameter, raceGap / 0.55);
+    }
+
+    const detectedBalls =
+      (typeof ref.ballCount === 'number' && ref.ballCount >= 3 && Math.round(ref.ballCount)) ||
+      (typeof geminiAnalysis?.ballCount === 'number' && geminiAnalysis.ballCount >= 3 && Math.round(geminiAnalysis.ballCount)) ||
+      (typeof rawBearing.ballCount === 'number' && rawBearing.ballCount >= 3 && Math.round(rawBearing.ballCount)) ||
+      (visionTeeth?.count >= 5 && Math.round(visionTeeth.count)) ||
+      Math.max(6, Math.round((Math.PI * pitchDiameter) / (Math.max(ballDiameter, 1) * 1.25)));
+
+    let shieldType = ['shielded', 'sealed'].includes(String(rawBearing.shieldType || '').toLowerCase())
+      ? String(rawBearing.shieldType).toLowerCase()
+      : 'open';
+    if (shieldType === 'open') {
+      if (/\bsealed\b|\brubber\s*seal\b/i.test(rawFeatures)) shieldType = 'sealed';
+      else if (/\bshielded\b|\bmetal\s*shield\b/i.test(rawFeatures)) shieldType = 'shielded';
+    }
+
+    const bearingSpec = {
+      outerDiameter: Math.round(od * 100) / 100,
+      innerDiameter: Math.round(id * 100) / 100,
+      width: Math.round(widthVal * 100) / 100,
+      pitchDiameter: Math.round(pitchDiameter * 100) / 100,
+      ballDiameter: Math.round(ballDiameter * 100) / 100,
+      ballCount: Math.max(6, Math.min(120, detectedBalls)),
+      innerRaceOuterDiameter: Math.round(innerRaceOuterDiameter * 100) / 100,
+      outerRaceInnerDiameter: Math.round(outerRaceInnerDiameter * 100) / 100,
+      grooveDepth: Math.round((rawBearing.grooveDepth > 0 ? rawBearing.grooveDepth : ballDiameter * 0.25) * 100) / 100,
+      grooveRadius: Math.round((rawBearing.grooveRadius > 0 ? rawBearing.grooveRadius : ballDiameter * 0.225) * 100) / 100,
+      rows,
+      shieldType,
+    };
+
+    if (!/\bbearing\b/i.test(compTypeLower)) {
+      reconciled.componentType = 'ball bearing';
+    }
+    reconciled.geometryType = 'rolling_bearing';
+    reconciled.ballCount = bearingSpec.ballCount;
+    reconciled.label = `Bearing (${bearingSpec.ballCount} Balls)`;
+    reconciled.dimensions = {
+      ...reconciled.dimensions,
+      outerDiameter: bearingSpec.outerDiameter,
+      innerDiameter: bearingSpec.innerDiameter,
+      height: bearingSpec.width,
+      thickness: bearingSpec.width,
+      width: bearingSpec.outerDiameter,
+      length: bearingSpec.outerDiameter,
+    };
+    reconciled.geometryRecipe = {
+      style: 'bearing',
+      bearing: bearingSpec,
+    };
+    reconciled.geometrySource = hadGeminiRecipe && geminiAnalysis?.geometryRecipe?.bearing
+      ? 'image_recipe_refined'
+      : 'template_bearing';
   }
 
   // 4. Ensure Geometry Recipe is always present and watertight

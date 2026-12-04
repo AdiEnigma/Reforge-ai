@@ -22,6 +22,7 @@ import { createThreeThemeSync, getWireframeAppearance } from '../lib/three-theme
 import { getAllComponents, ROLE_TYPES } from '../lib/machinery-context.js';
 import { build3DDimensionsGroup } from '../lib/three-dimensions.js';
 import { DamageHeatmapOverlay } from './DamageHeatmapOverlay.jsx';
+import { InputImageFloatingWindow } from './InputImageFloatingWindow.jsx';
 
 const Icon = ({ children, className = '' }) => (
   <span className={`icon material-symbols-outlined ${className}`} aria-hidden="true">{children}</span>
@@ -401,8 +402,10 @@ export function MultiViewportGrid({
   modelBaseColor = null,
   viewportBackgroundColor = null,
   ready,
+  fallbackImages = [],
   onOpenImageManager,
 }) {
+  const panesContainerRef = useRef(null);
   const allComponents = useMemo(() => getAllComponents(machineryState), [machineryState]);
   const primary = machineryState?.primaryGear;
   const companion = machineryState?.companionGear;
@@ -465,6 +468,10 @@ export function MultiViewportGrid({
   const activeComponent =
     allComponents.find((c) => c.id === activeComponentId) || primary || allComponents[0];
   const activeAnalysis = activeComponent?.analysis || null;
+  const isPrimaryActive = !activeComponent || activeComponent.id === primary?.id;
+  const activeInputImages = activeComponent?.images?.length
+    ? activeComponent.images
+    : (isPrimaryActive ? fallbackImages : []);
 
   const handleSelectComponent = (id) => {
     setActiveComponentId?.(id);
@@ -615,7 +622,13 @@ export function MultiViewportGrid({
       </div>
 
       {/* Main 3D Canvas Rendering Area based on viewMode */}
-      <div className={`viewport-panes-container mode-${viewMode}`}>
+      <div className={`viewport-panes-container mode-${viewMode}`} ref={panesContainerRef}>
+        <InputImageFloatingWindow
+          images={activeInputImages}
+          componentId={activeComponent?.id || ''}
+          componentName={activeComponent?.name || 'INPUT IMAGE'}
+          containerRef={panesContainerRef}
+        />
         {/* SINGLE VIEW */}
         {viewMode === 'single' && (
           <SingleViewportCanvas

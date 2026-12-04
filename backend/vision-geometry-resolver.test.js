@@ -627,3 +627,70 @@ test("OPERATOR A: fallbackDeterministicAnalysis produces multi-junction precisio
   assert.equal(wormFlight.starts, 1);
   assert.equal(wormFlight.pitch, 8.0);
 });
+
+test("reconcileGeminiWithVision never hijacks a ball bearing into an unconfirmed gear when OpenCV reports periodic rolling elements", () => {
+  const geminiProposal = {
+    componentType: "radial ball bearing",
+    ballCount: 8,
+    dimensions: { outerDiameter: 37.5, innerDiameter: 17, width: 37.5, thickness: 11.6 },
+    features: ["inner race", "outer race", "rolling elements", "open cage"],
+    reasoning: "Standard 6203 series deep-groove radial ball bearing.",
+  };
+  const visionWithPeriodicBalls = {
+    images: [{
+      width: 1153,
+      height: 2048,
+      opencv: {
+        tooth_count: {
+          status: "ok",
+          count: 8,
+          confidence: 0.861,
+          methods: [
+            { method: "polar_fft", count: 8, confidence: 1 },
+            { method: "autocorrelation", count: 8, confidence: 0.778 },
+          ],
+        },
+      },
+    }],
+  };
+
+  const reconciled = reconcileGeminiWithVision(geminiProposal, visionWithPeriodicBalls, {});
+  assert.equal(reconciled.componentType, "radial ball bearing");
+  assert.equal(reconciled.requiresGearTypeConfirmation, false);
+  assert.equal(reconciled.gearType, null);
+  assert.equal(reconciled.teeth, null);
+  assert.equal(reconciled.ballCount, 8);
+  assert.equal(reconciled.dimensions.outerDiameter, 37.5);
+  assert.equal(reconciled.dimensions.innerDiameter, 17);
+  assert.equal(reconciled.geometryRecipe?.style, "bearing");
+  assert.equal(reconciled.geometryRecipe?.bearing?.ballCount, 8);
+  assert.equal(reconciled.geometryRecipe?.bearing?.shieldType, "open");
+});
+
+test("reconcileGeminiWithVision does not inflate bearing thickness to shaft aspect ratio 1.8x OD when axial height is missing or misread", () => {
+  const proposal = {
+    componentType: "bearing",
+    ballCount: 8,
+    dimensions: { outerDiameter: 40, innerDiameter: 17, width: 40, thickness: null, height: null, length: null },
+    features: ["inner race", "outer race", "8 steel balls"],
+    geometryRecipe: {
+      style: "bearing",
+      bearing: { outerDiameter: 40, innerDiameter: 17, width: 12, ballCount: 8 },
+    },
+  };
+  const reconciled = reconcileGeminiWithVision(proposal, null, {});
+  assert.equal(reconciled.geometryRecipe?.style, "bearing");
+  assert.equal(reconciled.geometryRecipe?.bearing?.width, 12);
+  assert.equal(reconciled.dimensions.thickness, 12);
+  assert.equal(reconciled.dimensions.height, 12);
+
+  // Also test when Gemini passes no width/thickness at all (must default to ~0.3x OD = 12, not 1.8x OD = 72)
+  const missingWidthProposal = {
+    componentType: "ball bearing",
+    ballCount: 8,
+    dimensions: { outerDiameter: 40, innerDiameter: 17 },
+  };
+  const reconciledMissing = reconcileGeminiWithVision(missingWidthProposal, null, {});
+  assert.equal(reconciledMissing.geometryRecipe?.bearing?.width, 12);
+  assert.equal(reconciledMissing.dimensions.thickness, 12);
+});

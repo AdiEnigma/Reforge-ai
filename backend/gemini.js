@@ -592,10 +592,10 @@ function isBearingAnalysis(analysis, recipe) {
   if (recipe?.style === "bearing" || recipe?.bearing) return true;
   const type = String(analysis?.componentType || "").toLowerCase();
   const features = Array.isArray(analysis?.features) ? analysis.features.join(" ").toLowerCase() : "";
-  const bearingType = /\bbearing\b/i.test(type);
-  const rollingEvidence = /\bball|rolling element/i.test(`${type} ${features}`)
+  const bearingType = /\bbearing\b/i.test(type) && !/\b(housing|pillow|shaft|spindle|bracket)\b/i.test(type);
+  const rollingEvidence = /\b(ball|roller|needle|tapered|race|rolling\s*element|open\s*cage|shielded|sealed)\b/i.test(`${type} ${features}`)
     || cleanNumber(analysis?.ballCount) != null;
-  return bearingType && rollingEvidence;
+  return bearingType && (rollingEvidence || !/\bgear\b/i.test(type));
 }
 
 function bearingBallCount(rawBearing, analysis) {
