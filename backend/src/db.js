@@ -143,6 +143,25 @@ export function initSchema(db) {
     CREATE INDEX IF NOT EXISTS idx_workbenches_updated_at ON workbenches(updated_at);
     CREATE INDEX IF NOT EXISTS idx_workbench_snapshots_wb_id ON workbench_snapshots(workbench_id);
     CREATE INDEX IF NOT EXISTS idx_workbench_assets_wb_id ON workbench_assets(workbench_id);
+
+    CREATE TABLE IF NOT EXISTS generation_history (
+      id TEXT PRIMARY KEY,
+      workbench_id TEXT,
+      user_id TEXT,
+      generation_type TEXT NOT NULL DEFAULT 'generate',
+      input_images_json TEXT NOT NULL,
+      geometry_ref_json TEXT,
+      metrics_json TEXT,
+      validation_json TEXT,
+      config_json TEXT,
+      errors_json TEXT,
+      warnings_json TEXT,
+      status TEXT NOT NULL DEFAULT 'FAILED',
+      created_at INTEGER NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_generation_history_wb_id ON generation_history(workbench_id);
+    CREATE INDEX IF NOT EXISTS idx_generation_history_created_at ON generation_history(created_at);
   `);
 }
 

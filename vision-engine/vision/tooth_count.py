@@ -410,6 +410,14 @@ def detect_tooth_count(
             return _blank_result(image_index, "Outer circumference is occluded or not closed.")
 
         detrended, noise = _prepare_signal(boundary, ellipse_scale)
+        peak_range = float(np.max(detrended) - np.min(detrended))
+        signal_std = float(np.std(detrended))
+        min_tooth_depth_px = max(1.5, sample_max_radius * 0.018)
+        if peak_range < min_tooth_depth_px or signal_std < 0.35:
+            return _blank_result(
+                image_index,
+                "Outer contour lacks sufficient radial tooth modulation (smooth profile).",
+            )
         peak_count, peak_confidence, peaks = _radial_peak_method(detrended, noise)
         spectral_count, spectral_confidence = _spectral_method(detrended)
         autocorr_count, autocorr_confidence = _autocorrelation_method(detrended)

@@ -275,4 +275,5 @@ class SAM2Segmentor:
             "score": best_score,
             "needs_user_selection": needs_selection,
             "warnings": warnings_out,
+            "_mask_uint8": clean_mask if seg_mask is not None else None,
         }

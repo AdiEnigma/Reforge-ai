@@ -4583,7 +4583,7 @@ function App() {
           ...(primary.reference || {}),
           name: primary.name || '',
           notes: primary.notes || '',
-        });
+        }, { generationType: 'regenerate' });
       }
 
       // Re-run analysis ONLY for companion if it is dirty/targeted; otherwise preserve existing analysis!
@@ -4593,7 +4593,7 @@ function App() {
           ...(companion.reference || {}),
           name: companion.name || '',
           notes: companion.notes || '',
-        });
+        }, { generationType: 'regenerate' });
       }
 
       // Re-run analysis ONLY for additions that are dirty/targeted; preserve everything else!
@@ -4611,7 +4611,7 @@ function App() {
                 ...(comp.reference || {}),
                 name: comp.name || '',
                 notes: comp.notes || '',
-              });
+              }, { generationType: 'regenerate' });
               return { ...comp, analysis: compAnalysis, originalAnalysis: JSON.parse(JSON.stringify(compAnalysis)) };
             } catch {
               return comp;

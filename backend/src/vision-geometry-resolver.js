@@ -1448,8 +1448,15 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
       geminiAnalysis?.gearType === 'worm'
     );
 
+  const isExplicitNonGearType =
+    !rawType.includes('gear') &&
+    !rawType.includes('pinion') &&
+    (/\b(flange|bracket|plate|housing|pillow|cap)\b/i.test(rawType) ||
+      /\b(flange|bracket|plate|housing|pillow|cap)\b/i.test(refCompLower));
+
   const isGear =
-    !isBearing && (
+    !isBearing &&
+    !isExplicitNonGearType && (
       isWormDirect ||
       rawType.includes('gear') ||
       rawFeatures.includes('gear') ||
@@ -1574,9 +1581,12 @@ export function reconcileGeminiWithVision(geminiAnalysis, visionResult, referenc
           explicitGearType === 'compound' ||
           (geminiAnalysis?.geometryRecipe?.gear?.stages && geminiAnalysis.geometryRecipe.gear.stages.length >= 2));
 
+      const lenVal = reconciled.dimensions.length || 0;
+      const odVal = reconciled.dimensions.outerDiameter || 0;
+      const lengthIsFootprint = odVal > 0 && Math.abs(lenVal - odVal) <= odVal * 0.25;
       const hasShaftExtension =
         !isExplicitCompound &&
-        ((reconciled.dimensions.length || 0) > faceWidth * 1.5 ||
+        ((lenVal > faceWidth * 1.5 && !lengthIsFootprint) ||
           (compTypeLower.includes('shaft') && !compTypeLower.includes('bore')) ||
           compTypeLower.includes('spindle') ||
           (Array.isArray(reconciled.features) &&

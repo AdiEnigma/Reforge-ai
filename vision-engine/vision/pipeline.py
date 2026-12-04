@@ -310,13 +310,20 @@ def _process_single_image(image_input: ImageInput, reference: Optional[dict]) ->
                 raise
 
     # --- opencv features ---
+    raw_seg_mask = seg_dict.pop("_mask_uint8", None)
     mask: Optional[np.ndarray] = None
-    bbox = seg_dict.get("bbox_xyxy_px")
-    if bbox and len(bbox) == 4:
-        x1, y1, x2, y2 = (int(v) for v in bbox)
-        h, w = rgb.shape[:2]
+    h, w = rgb.shape[:2]
+    if raw_seg_mask is not None and isinstance(raw_seg_mask, np.ndarray) and raw_seg_mask.size > 0:
+        if raw_seg_mask.shape[:2] != (h, w):
+            import cv2  # type: ignore
+            mask = cv2.resize(raw_seg_mask, (w, h), interpolation=cv2.INTER_NEAREST)
+        else:
+            mask = raw_seg_mask
+    elif seg_dict.get("boundary_polygon_px") and len(seg_dict["boundary_polygon_px"]) >= 3:
+        import cv2  # type: ignore
+        poly = np.array(seg_dict["boundary_polygon_px"], dtype=np.int32).reshape((-1, 1, 2))
         mask = np.zeros((h, w), dtype=np.uint8)
-        mask[max(0, y1):min(h, y2), max(0, x1):min(w, x2)] = 255
+        cv2.fillPoly(mask, [poly], 255)
 
     cv_dict = {"contours": [], "circles": [], "ellipses": [], "lines": [], "bounding_boxes": [], "symmetry_hints": [], "tooth_count": None, "warnings": []}
     try:

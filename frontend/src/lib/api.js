@@ -241,7 +241,14 @@ async function postNdjson(url, body, { onEvent, signal, attempt = 1 } = {}) {
 }
 
 export async function analyzeComponent(images, reference, options = {}) {
-  const { onProgress, signal, retries = 0, includeCondition = false } = options;
+  const {
+    onProgress,
+    signal,
+    retries = 0,
+    includeCondition = false,
+    generationType = "generate",
+    workbenchId = null,
+  } = options;
   const totalImages = Array.isArray(images) ? images.length : 0;
 
   if (signal?.aborted) throw cancellationError();
@@ -251,6 +258,7 @@ export async function analyzeComponent(images, reference, options = {}) {
   }
   onProgress?.({ stage: "image-analysis", status: "running", completed: 0, total: totalImages });
 
+  const inputFilenames = images.map((im, idx) => im?.file?.name || im?.name || `upload_${idx + 1}`);
   let payloads;
   try {
     payloads = await Promise.all(images.map(({ file }) => fileToPayload(file)));
@@ -277,12 +285,15 @@ export async function analyzeComponent(images, reference, options = {}) {
     try {
       const result = await postNdjson(
         "/api/analyze-component/stream",
-        { images: payloads, reference, includeCondition },
+        { images: payloads, reference, includeCondition, generationType, inputFilenames, workbenchId },
         { onEvent: onProgress, signal, attempt }
       );
       if (!result || !result.analysis) throw new ApiError("Server returned no analysis.", 502);
       const analysis = {
         ...result.analysis,
+        generationId: result.generationId || result.analysis.generationId || null,
+        generationType: result.generationType || generationType,
+        generationMetrics: result.generationMetrics || result.analysis.generationMetrics || null,
         solverMode: result.solverMode || result.analysis.solverMode || null,
         datasetRetrieval: result.datasetRetrieval || result.analysis.datasetRetrieval || null,
         visionDiagnostics: result.visionDiagnostics || result.analysis.visionDiagnostics || null,
