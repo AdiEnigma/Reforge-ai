@@ -159,6 +159,26 @@ export function formatGenerationReport(entry) {
     }
   }
 
+  if (entry?.drawingMetrics) {
+    const dm = entry.drawingMetrics;
+    const tol = dm.toleranceCompliance || {};
+    const mv = dm.multiViewValidation || {};
+    lines.push(
+      "",
+      "-------------- ENGINEERING DRAWING VALIDATION --------------",
+      "",
+      `Drawing Detection Confidence:      ${fmtPct(dm.drawingDetectionConfidencePct)}`,
+      `Drawing Interpretation Confidence: ${fmtPct(dm.drawingInterpretationConfidencePct)}`,
+      `OCR / Dimension Extraction Conf.:  ${fmtPct(dm.ocrExtractionConfidencePct)}`,
+      `Explicit Dimension Coverage:       ${fmtPct(dm.explicitDimensionCoveragePct)}`,
+      `Derived Dimension Coverage:        ${fmtPct(dm.derivedDimensionCoveragePct)}`,
+      `Tolerance Compliance:              ${tol.available ? `${fmtPct(tol.toleranceCompliancePct)} (${tol.passedCount}/${tol.checkedCount} passed)` : (tol.status || NA_TEXT)}`,
+      `Multi-View Consistency:            ${mv.available ? fmtPct(mv.multiViewConsistencyPct) : (mv.status || NA_TEXT)}`,
+      `Views Identified:                  ${(dm.viewsDetected || []).join(", ") || "None"}`,
+      `Specification Conflicts:           ${dm.conflictsDetected ?? 0} | Unresolved Specs: ${dm.unresolvedCount ?? 0}`,
+    );
+  }
+
   lines.push(
     "",
     "============================================================",

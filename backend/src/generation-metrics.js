@@ -356,8 +356,9 @@ export function evaluateFeatureAccuracy(analysis, referenceFeatures = null) {
   const bore = positiveNum(analysis?.dimensions?.innerDiameter) ?? (positiveNum(recipe.gear?.boreRadius) ? recipe.gear.boreRadius * 2 : null);
   if (bore) detectedFeatures.push({ name: "central_bore", count: 1, diameterMm: bore, reconstructed: true });
 
-  const boltCount = positiveNum(analysis?.boltCount) ?? positiveNum(recipe.flange?.boltCount);
-  if (boltCount) detectedFeatures.push({ name: "bolt_holes", count: Math.round(boltCount), reconstructed: Boolean(recipe.flange || recipe.holes?.length) });
+  const recipeHolesCount = Array.isArray(recipe.holes) ? recipe.holes.length : 0;
+  const boltCount = positiveNum(analysis?.boltCount) ?? positiveNum(recipe.flange?.boltCount) ?? (recipeHolesCount > 0 ? recipeHolesCount : null);
+  if (boltCount) detectedFeatures.push({ name: "bolt_holes", count: Math.round(boltCount), reconstructed: Boolean(recipe.flange || recipeHolesCount > 0) });
 
   const hasKeyway = Boolean(recipe.gear?.keyway || textList.some((f) => /keyway/i.test(f)));
   if (hasKeyway) detectedFeatures.push({ name: "keyway", count: 1, reconstructed: Boolean(recipe.gear?.keyway || recipe.modifiers?.some((m) => m.type === "keyway")) });

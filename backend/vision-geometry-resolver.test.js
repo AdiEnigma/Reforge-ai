@@ -694,3 +694,34 @@ test("reconcileGeminiWithVision does not inflate bearing thickness to shaft aspe
   assert.equal(reconciledMissing.geometryRecipe?.bearing?.width, 12);
   assert.equal(reconciledMissing.dimensions.thickness, 12);
 });
+
+test("resolveGeometryFromVision does not hijack a multi-view flat gear into a helical pinion shaft because of an edge-on side view", () => {
+  const multiViewFlatGear = {
+    images: [
+      {
+        width: 640,
+        height: 480,
+        opencv: {
+          bbox_aspect_ratio: 1.02,
+          contour_circularity: 0.86,
+          tooth_count_estimate: 48,
+          symmetry_score: 0.9,
+        },
+      },
+      {
+        width: 640,
+        height: 480,
+        opencv: {
+          bbox_aspect_ratio: 4.5,
+          contour_circularity: 0.25,
+          tooth_count_estimate: null,
+          symmetry_score: 0.2,
+        },
+      },
+    ],
+  };
+
+  const res = resolveGeometryFromVision(multiViewFlatGear, {});
+  assert.notEqual(res.analysis?.componentType, "helical pinion shaft");
+  assert.notEqual(res.analysis?.geometryRecipe?.style, "axial_segments");
+});

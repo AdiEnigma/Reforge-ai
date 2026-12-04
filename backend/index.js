@@ -4,7 +4,17 @@ import cookieParser from "cookie-parser";
 import path from "node:path";
 import { createReadStream, existsSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { analyzeComponent, chatWithEngineer, sanitizeRecipe } from "./gemini.js";
+import { analyzeComponent, analyzeEngineeringDrawing, chatWithEngineer, sanitizeRecipe } from "./gemini.js";
+import {
+  classifyInputImages,
+  preprocessDrawingImages,
+  rasterizePdfDrawing,
+} from "./src/drawing-adapter.js";
+import {
+  buildEngineeringSpecification,
+  buildCadAnalysisFromSpec,
+} from "./src/drawing-spec-builder.js";
+import { evaluateDrawingGeneration } from "./src/drawing-metrics.js";
 import { computeManufacturingIntelligence } from "./manufacturing.js";
 import { computeMaterialAlternatives } from "./material-comparison.js";
 import { simulateEngineeringChange, analyzeDimensionSensitivity } from "./engineering-analysis.js";
@@ -61,6 +71,7 @@ const SUPPORTED_IMAGE_MIME_TYPES = new Set([
   "image/webp",
   "image/gif",
   "image/bmp",
+  "application/pdf",
 ]);
 
 const app = express();
@@ -253,6 +264,22 @@ class ReconstructionCancelledError extends Error {
   }
 }
 
+async function prepareInputImages(rawImages) {
+  const validated = validateImages(rawImages);
+  const expanded = [];
+  for (const img of validated) {
+    if (img.mimeType === "application/pdf") {
+      const pages = await rasterizePdfDrawing(img.data, 4);
+      for (const p of pages) {
+        expanded.push({ data: p.data, mimeType: p.mimeType || "image/png" });
+      }
+    } else {
+      expanded.push(img);
+    }
+  }
+  return expanded.slice(0, MAX_IMAGES);
+}
+
 async function runComponentAnalysis({ body, onProgress = () => { }, isCancelled = () => false }) {
   const generationId = createGenerationId();
   const timestampIso = new Date().toISOString();
@@ -279,10 +306,14 @@ async function runComponentAnalysis({ body, onProgress = () => { }, isCancelled 
   let images = [];
   let reference = {};
 
+  let inputClassification = null;
+  let drawingSpec = null;
+  let drawingPreprocessed = [];
+
   try {
     emit(ANALYSIS_STAGES.IMAGE, 'running');
     try {
-      images = validateImages(body?.images);
+      images = await prepareInputImages(body?.images);
     } catch (error) {
       error.stage = ANALYSIS_STAGES.IMAGE;
       throw error;
@@ -292,102 +323,148 @@ async function runComponentAnalysis({ body, onProgress = () => { }, isCancelled 
 
     reference = sanitizeReference(body?.reference);
 
-    emit(ANALYSIS_STAGES.GEOMETRY, 'running');
-    const measuredGear = await matchReferenceGear(images);
-    checkCancelled();
-    if (!measuredGear && isVisionEnabled()) {
+    const overrideMode = body?.inputModeOverride === 'ENGINEERING_DRAWING' || body?.inputModeOverride === 'OBJECT_IMAGE'
+      ? body.inputModeOverride
+      : null;
+
+    if (!overrideMode) {
       try {
-        const visionResult = await callVisionService(images, reference);
-        if (visionResult) {
-          rawVisionResult = visionResult;
-          spatialEvidenceRef = storeSpatialEvidence(visionResult);
-          visionEvidence = buildVisionEvidenceSummary(visionResult, spatialEvidenceRef);
-        }
-      } catch (visionError) {
-        console.warn('[analyze-component] Unexpected vision error (continuing without vision):', visionError?.message);
+        inputClassification = await classifyInputImages(images);
+      } catch (clsErr) {
+        console.warn('[classify-input] Classification fallback to OBJECT_IMAGE:', clsErr?.message);
+        inputClassification = { classification: 'OBJECT_IMAGE', confidence: 0.5, needsUserConfirmation: false };
       }
-    }
-    emit(ANALYSIS_STAGES.GEOMETRY, 'complete');
-    checkCancelled();
-
-    emit(ANALYSIS_STAGES.DATASET, 'running');
-    try {
-      datasetResult = measuredGear ? { status: "skipped" } : await retrieveDatasetModel({ images, reference, visionEvidence });
-    } catch (datasetError) {
-      console.warn('[analyze-component] Unexpected dataset retrieval error:', datasetError?.message);
-      datasetResult = {
-        status: 'unavailable',
-        confidence: 0,
-        candidates: [],
-        diagnostics: { reason: datasetError?.message || 'Dataset retrieval failed.' },
-      };
-    }
-
-    if (measuredGear) {
-      analysis = measuredGear;
-      solverMode = "measured_reference";
-      emit(ANALYSIS_STAGES.DATASET, "complete", { message: "Matched the measured 86-tooth gear reference." });
-      emit(ANALYSIS_STAGES.GEMINI, "skipped", { message: "Using the saved measurements." });
-    } else if (datasetResult.status === 'match' && datasetResult.analysis) {
-      analysis = datasetResult.analysis;
-      solverMode = 'dataset_retrieval';
-      emit(ANALYSIS_STAGES.DATASET, 'complete', {
-        message: `Matched ${datasetResult.analysis.datasetModel?.assetId || 'dataset asset'} with confidence ${Math.round((datasetResult.confidence || 0) * 100)}%.`,
-        confidence: datasetResult.confidence,
-        source: datasetResult.analysis.provenance?.dataset || 'dataset',
-      });
-      emit(ANALYSIS_STAGES.GEMINI, 'skipped', {
-        message: 'Dataset match supplied geometry; model reconstruction skipped.',
-      });
     } else {
-      const visionResolution = resolveGeometryFromVision(rawVisionResult, reference);
-      if (visionResolution.canResolveWithoutGemini && visionResolution.confidence >= 0.80) {
-        analysis = visionResolution.analysis;
-        solverMode = "deterministic_cv";
+      inputClassification = { classification: overrideMode, confidence: 1.0, needsUserConfirmation: false, overridden: true };
+    }
+
+    if (inputClassification.classification === 'UNSUPPORTED') {
+      const err = new Error(inputClassification.reason || 'Unsupported input file or resolution.');
+      err.status = 400;
+      err.stage = ANALYSIS_STAGES.IMAGE;
+      throw err;
+    }
+
+    const effectiveMode = overrideMode
+      || (inputClassification.classification === 'ENGINEERING_DRAWING' ? 'ENGINEERING_DRAWING' : 'OBJECT_IMAGE');
+
+    if (effectiveMode === 'ENGINEERING_DRAWING') {
+      emit(ANALYSIS_STAGES.GEOMETRY, 'running', { message: 'Preprocessing engineering drawing & segmenting views…' });
+      drawingPreprocessed = await preprocessDrawingImages(images);
+      checkCancelled();
+      emit(ANALYSIS_STAGES.GEOMETRY, 'complete');
+
+      emit(ANALYSIS_STAGES.DATASET, 'skipped', { message: 'Engineering drawing mode: extracting explicit drawing specifications.' });
+      emit(ANALYSIS_STAGES.GEMINI, 'running', { message: 'Extracting dimensions, tolerances, views, and features…' });
+      const rawDrawing = await analyzeEngineeringDrawing({
+        images,
+        preprocessed: drawingPreprocessed,
+        reference,
+      });
+      checkCancelled();
+      drawingSpec = buildEngineeringSpecification(rawDrawing, drawingPreprocessed, body?.specOverrides || null);
+      analysis = buildCadAnalysisFromSpec(drawingSpec);
+      analysis.inputClassification = inputClassification;
+      solverMode = 'engineering_drawing';
+      emit(ANALYSIS_STAGES.GEMINI, 'complete');
+    } else {
+      emit(ANALYSIS_STAGES.GEOMETRY, 'running');
+      const measuredGear = await matchReferenceGear(images);
+      checkCancelled();
+      if (!measuredGear && isVisionEnabled()) {
+        try {
+          const visionResult = await callVisionService(images, reference);
+          if (visionResult) {
+            rawVisionResult = visionResult;
+            spatialEvidenceRef = storeSpatialEvidence(visionResult);
+            visionEvidence = buildVisionEvidenceSummary(visionResult, spatialEvidenceRef);
+          }
+        } catch (visionError) {
+          console.warn('[analyze-component] Unexpected vision error (continuing without vision):', visionError?.message);
+        }
+      }
+      emit(ANALYSIS_STAGES.GEOMETRY, 'complete');
+      checkCancelled();
+
+      emit(ANALYSIS_STAGES.DATASET, 'running');
+      try {
+        datasetResult = measuredGear ? { status: "skipped" } : await retrieveDatasetModel({ images, reference, visionEvidence });
+      } catch (datasetError) {
+        console.warn('[analyze-component] Unexpected dataset retrieval error:', datasetError?.message);
+        datasetResult = {
+          status: 'unavailable',
+          confidence: 0,
+          candidates: [],
+          diagnostics: { reason: datasetError?.message || 'Dataset retrieval failed.' },
+        };
+      }
+
+      if (measuredGear) {
+        analysis = measuredGear;
+        solverMode = "measured_reference";
+        emit(ANALYSIS_STAGES.DATASET, "complete", { message: "Matched the measured 86-tooth gear reference." });
+        emit(ANALYSIS_STAGES.GEMINI, "skipped", { message: "Using the saved measurements." });
+      } else if (datasetResult.status === 'match' && datasetResult.analysis) {
+        analysis = datasetResult.analysis;
+        solverMode = 'dataset_retrieval';
         emit(ANALYSIS_STAGES.DATASET, 'complete', {
-          message: 'No reliable dataset match; resolved from measured vision evidence.',
+          message: `Matched ${datasetResult.analysis.datasetModel?.assetId || 'dataset asset'} with confidence ${Math.round((datasetResult.confidence || 0) * 100)}%.`,
+          confidence: datasetResult.confidence,
+          source: datasetResult.analysis.provenance?.dataset || 'dataset',
         });
         emit(ANALYSIS_STAGES.GEMINI, 'skipped', {
-          message: 'Measured vision evidence supplied geometry; model reconstruction skipped.',
+          message: 'Dataset match supplied geometry; model reconstruction skipped.',
         });
       } else {
-        emit(ANALYSIS_STAGES.DATASET, rawVisionResult ? 'complete' : 'skipped', {
-          message: datasetResult.diagnostics?.reason
-            || (rawVisionResult
-              ? 'No reliable dataset match; reconstructing model.'
-              : 'Dataset retrieval unavailable; reconstructing model.'),
-        });
+        const visionResolution = resolveGeometryFromVision(rawVisionResult, reference);
+        if (visionResolution.canResolveWithoutGemini && visionResolution.confidence >= 0.80) {
+          analysis = visionResolution.analysis;
+          solverMode = "deterministic_cv";
+          emit(ANALYSIS_STAGES.DATASET, 'complete', {
+            message: 'No reliable dataset match; resolved from measured vision evidence.',
+          });
+          emit(ANALYSIS_STAGES.GEMINI, 'skipped', {
+            message: 'Measured vision evidence supplied geometry; model reconstruction skipped.',
+          });
+        } else {
+          emit(ANALYSIS_STAGES.DATASET, rawVisionResult ? 'complete' : 'skipped', {
+            message: datasetResult.diagnostics?.reason
+              || (rawVisionResult
+                ? 'No reliable dataset match; reconstructing model.'
+                : 'Dataset retrieval unavailable; reconstructing model.'),
+          });
+        }
       }
-    }
-    checkCancelled();
-
-    if (!analysis) {
-      emit(ANALYSIS_STAGES.GEMINI, 'running');
-      try {
-        const geminiRaw = await analyzeComponent({ images, reference, visionEvidence });
-        analysis = reconcileGeminiWithVision(geminiRaw, rawVisionResult, reference);
-        solverMode = "gemini_assisted";
-        emit(ANALYSIS_STAGES.GEMINI, 'complete');
-      } catch (geminiError) {
-        const reason = geminiError?.message || 'Gemini analysis failed.';
-        console.warn('[analyze-component] Gemini analysis failed:', reason);
-        emit(ANALYSIS_STAGES.GEMINI, 'failed', { message: reason });
-        const error = new Error(
-          `Image analysis failed: ${reason} ` +
-          `The uploaded image was not converted into a 3D model because the AI analysis step did not complete. ` +
-          `Check GEMINI_API_KEY, model availability, image size/format, and network connectivity, then retry.`
-        );
-        error.status = geminiError?.status || 502;
-        error.stage = ANALYSIS_STAGES.GEMINI;
-        error.cause = geminiError;
-        throw error;
-      }
-    }
-    checkCancelled();
-
-    if (body?.includeCondition === true) {
-      await attachConditionAssessment({ analysis, images });
       checkCancelled();
+
+      if (!analysis) {
+        emit(ANALYSIS_STAGES.GEMINI, 'running');
+        try {
+          const geminiRaw = await analyzeComponent({ images, reference, visionEvidence });
+          analysis = reconcileGeminiWithVision(geminiRaw, rawVisionResult, reference);
+          solverMode = "gemini_assisted";
+          emit(ANALYSIS_STAGES.GEMINI, 'complete');
+        } catch (geminiError) {
+          const reason = geminiError?.message || 'Gemini analysis failed.';
+          console.warn('[analyze-component] Gemini analysis failed:', reason);
+          emit(ANALYSIS_STAGES.GEMINI, 'failed', { message: reason });
+          const error = new Error(
+            `Image analysis failed: ${reason} ` +
+            `The uploaded image was not converted into a 3D model because the AI analysis step did not complete. ` +
+            `Check GEMINI_API_KEY, model availability, image size/format, and network connectivity, then retry.`
+          );
+          error.status = geminiError?.status || 502;
+          error.stage = ANALYSIS_STAGES.GEMINI;
+          error.cause = geminiError;
+          throw error;
+        }
+      }
+      checkCancelled();
+
+      if (body?.includeCondition === true) {
+        await attachConditionAssessment({ analysis, images });
+        checkCancelled();
+      }
     }
 
     if (analysis && typeof analysis === 'object') {
@@ -419,18 +496,29 @@ async function runComponentAnalysis({ body, onProgress = () => { }, isCancelled 
       warnings: visionEvidence.warnings || [],
     } : null;
 
-    const evalOutcome = await evaluateAndRefineGeneration({
-      analysis,
-      reference,
-      referenceGeometryPath: typeof body?.referenceGeometryPath === 'string' ? body.referenceGeometryPath : null,
-      referenceDimensions: body?.referenceDimensions && typeof body.referenceDimensions === 'object' ? body.referenceDimensions : null,
-      referenceFeatures: body?.referenceFeatures && typeof body.referenceFeatures === 'object' ? body.referenceFeatures : null,
-      visionDiagnostics: visionDiagObj,
-      rawVisionResult,
-      toleranceMm: Number.isFinite(Number(body?.toleranceMm)) ? Number(body.toleranceMm) : null,
-    });
+    const evalOutcome = drawingSpec
+      ? await evaluateDrawingGeneration({
+          analysis,
+          spec: drawingSpec,
+          classification: inputClassification,
+          reference,
+          referenceGeometryPath: typeof body?.referenceGeometryPath === 'string' ? body.referenceGeometryPath : null,
+        })
+      : await evaluateAndRefineGeneration({
+          analysis,
+          reference,
+          referenceGeometryPath: typeof body?.referenceGeometryPath === 'string' ? body.referenceGeometryPath : null,
+          referenceDimensions: body?.referenceDimensions && typeof body.referenceDimensions === 'object' ? body.referenceDimensions : null,
+          referenceFeatures: body?.referenceFeatures && typeof body.referenceFeatures === 'object' ? body.referenceFeatures : null,
+          visionDiagnostics: visionDiagObj,
+          rawVisionResult,
+          toleranceMm: Number.isFinite(Number(body?.toleranceMm)) ? Number(body.toleranceMm) : null,
+        });
 
     analysis = evalOutcome.analysis;
+    if (analysis && typeof analysis === 'object' && inputClassification) {
+      analysis.inputClassification = inputClassification;
+    }
 
     const reportEntry = {
       generationId,
@@ -444,6 +532,7 @@ async function runComponentAnalysis({ body, onProgress = () => { }, isCancelled 
       detectedIssues: evalOutcome.detectedIssues,
       refinement: evalOutcome.refinement,
       reconstructedDimensions: evalOutcome.reconstructedDimensions,
+      ...(evalOutcome.drawingMetrics ? { drawingMetrics: evalOutcome.drawingMetrics } : {}),
     };
 
     printGenerationReport(reportEntry);
@@ -484,6 +573,7 @@ async function runComponentAnalysis({ body, onProgress = () => { }, isCancelled 
     const responseBody = {
       generationId,
       generationType,
+      inputClassification,
       analysis,
       solverMode,
       datasetRetrieval: summarizeDatasetResult(datasetResult),
@@ -495,6 +585,7 @@ async function runComponentAnalysis({ body, onProgress = () => { }, isCancelled 
         refinement: evalOutcome.refinement,
         brepValid: Boolean(evalOutcome.validation?.brep_valid),
         watertight: Boolean(evalOutcome.validation?.watertight),
+        ...(evalOutcome.drawingMetrics ? { drawingMetrics: evalOutcome.drawingMetrics } : {}),
       },
     };
     if (visionDiagObj) {
@@ -578,6 +669,151 @@ app.get("/api/generations/:id", (req, res) => {
   }
 });
 
+
+app.post("/api/classify-input", async (req, res) => {
+  try {
+    const images = await prepareInputImages(req.body?.images);
+    const classification = await classifyInputImages(images);
+    res.json({ ok: true, ...classification, pageCount: images.length });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || "Input classification failed." });
+  }
+});
+
+app.post("/api/drawing/rebuild-from-spec", async (req, res) => {
+  const generationId = createGenerationId();
+  const timestampIso = new Date().toISOString();
+  try {
+    const rawSpec = req.body?.engineeringSpec;
+    const userOverrides = req.body?.specOverrides && typeof req.body.specOverrides === "object"
+      ? req.body.specOverrides
+      : null;
+    if (!rawSpec || typeof rawSpec !== "object") {
+      return res.status(400).json({ error: "engineeringSpec is required." });
+    }
+    const spec = buildEngineeringSpecification(
+      {
+        componentType: rawSpec.componentType,
+        drawingType: rawSpec.drawingType,
+        projectionConvention: rawSpec.projectionConvention,
+        units: "mm",
+        scale: rawSpec.scale,
+        material: rawSpec.material,
+        surfaceFinish: rawSpec.surfaceFinish,
+        notes: rawSpec.notes,
+        views: rawSpec.views,
+        extractedDimensions: (rawSpec.specifications || []).map((s) => ({
+          id: s.id,
+          name: s.name,
+          rawText: s.rawText,
+          value: s.isUserCorrected ? s.userCorrectedValueMm : s.valueMm,
+          unit: "mm",
+          tolerance: {
+            plus: s.tolerance?.plusMm ?? null,
+            minus: s.tolerance?.minusMm ?? null,
+            text: s.tolerance?.text ?? null,
+          },
+          sourceView: s.sourceView,
+          evidenceStatus: s.evidenceStatus,
+          confidence: s.confidence,
+        })),
+        features: (rawSpec.features || []).map((f) => ({
+          id: f.id,
+          type: f.type,
+          count: f.count,
+          diameter: f.diameterMm,
+          width: f.widthMm,
+          length: f.lengthMm,
+          depth: f.depthMm,
+          patternRadius: f.patternRadiusMm,
+          position: f.positionMm,
+          unit: "mm",
+          sourceView: f.sourceView,
+          evidenceStatus: f.evidenceStatus,
+          confidence: f.confidence,
+        })),
+        axialSteps: (rawSpec.axialSteps || []).map((st) => ({
+          diameter: st.diameterMm,
+          length: st.lengthMm,
+          taperEndDiameter: st.taperEndDiameterMm,
+          unit: "mm",
+          hasThread: st.hasThread,
+          hasGroove: st.hasGroove,
+          hasKeyway: st.hasKeyway,
+        })),
+        gearParams: rawSpec.gearParams,
+        gdAndT: rawSpec.gdAndT,
+        unresolvedSpecifications: rawSpec.unresolvedSpecifications,
+      },
+      [],
+      userOverrides
+    );
+
+    const analysis = buildCadAnalysisFromSpec(spec);
+    const evalOutcome = await evaluateDrawingGeneration({
+      analysis,
+      spec,
+      classification: req.body?.inputClassification || { classification: "ENGINEERING_DRAWING", confidence: 1.0 },
+      reference: sanitizeReference(req.body?.reference),
+      referenceGeometryPath: typeof req.body?.referenceGeometryPath === "string" ? req.body.referenceGeometryPath : null,
+    });
+
+    const reportEntry = {
+      generationId,
+      timestamp: timestampIso,
+      inputImages: Array.isArray(req.body?.inputFilenames) ? req.body.inputFilenames : ["drawing-spec-edit"],
+      generationType: "regenerate",
+      reconstructionStatus: evalOutcome.reconstructionStatus,
+      metrics: evalOutcome.metrics,
+      validation: evalOutcome.validation,
+      dataReliability: evalOutcome.dataReliability,
+      detectedIssues: evalOutcome.detectedIssues,
+      refinement: evalOutcome.refinement,
+      reconstructedDimensions: evalOutcome.reconstructedDimensions,
+      drawingMetrics: evalOutcome.drawingMetrics,
+    };
+    printGenerationReport(reportEntry);
+
+    try {
+      recordGeneration(db, {
+        generationId,
+        workbenchId: typeof req.body?.workbenchId === "string" ? req.body.workbenchId : null,
+        generationType: "regenerate",
+        inputImages: reportEntry.inputImages,
+        geometryRef: {
+          componentType: evalOutcome.analysis?.componentType || null,
+          style: evalOutcome.analysis?.geometryRecipe?.style || null,
+          bboxMm: evalOutcome.validation?.bbox_mm || null,
+          volumeMm3: evalOutcome.validation?.volume_mm3 ?? null,
+        },
+        metrics: evalOutcome.metrics,
+        validation: evalOutcome.validation,
+        config: { solverMode: "engineering_drawing_spec_rebuild" },
+        errors: [],
+        warnings: evalOutcome.detectedIssues,
+        status: evalOutcome.reconstructionStatus,
+      });
+    } catch {}
+
+    res.json({
+      generationId,
+      generationType: "regenerate",
+      analysis: evalOutcome.analysis,
+      solverMode: "engineering_drawing",
+      generationMetrics: {
+        reconstructionStatus: evalOutcome.reconstructionStatus,
+        ...evalOutcome.metrics,
+        dataReliability: evalOutcome.dataReliability,
+        refinement: evalOutcome.refinement,
+        brepValid: Boolean(evalOutcome.validation?.brep_valid),
+        watertight: Boolean(evalOutcome.validation?.watertight),
+        drawingMetrics: evalOutcome.drawingMetrics,
+      },
+    });
+  } catch (error) {
+    res.status(error.status || 500).json({ error: error.message || "Spec rebuild failed." });
+  }
+});
 
 app.post("/api/analyze-component", async (req, res) => {
   try {

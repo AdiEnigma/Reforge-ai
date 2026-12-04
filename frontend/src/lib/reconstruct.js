@@ -974,6 +974,89 @@ export function resolveLabel(analysis) {
 }
 
 export function dimensionList(analysis) {
+  const baseRows = baseDimensionList(analysis);
+  const spec = analysis?.engineeringSpec;
+  if (!spec) return baseRows;
+
+  const explicitKeys = new Set(
+    (spec.specifications || [])
+      .filter((s) => s.evidenceStatus === "EXPLICIT" || s.evidenceStatus === "DERIVED")
+      .map((s) => s.canonicalKey)
+  );
+
+  const merged = baseRows.map((row) => {
+    if (explicitKeys.has(row.key) || (row.key === "faceWidth" && explicitKeys.has("thickness"))) {
+      return {
+        ...row,
+        status: "MEASURED",
+        source: "engineering_drawing",
+        confidence: 0.96,
+      };
+    }
+    return row;
+  });
+
+  const seenKeys = new Set(merged.map((r) => String(r.key || "").toLowerCase()));
+  const seenLabels = new Set(merged.map((r) => String(r.label || "").toUpperCase()));
+
+  // Include every explicit/derived drawing specification not already covered
+  for (const sp of spec.specifications || []) {
+    if (typeof sp.valueMm !== "number" || !isFinite(sp.valueMm)) continue;
+    const labelUpper = String(sp.name || sp.canonicalKey || "").replace(/_/g, " ").toUpperCase();
+    const keyLower = String(sp.canonicalKey || sp.name || "").toLowerCase();
+    if (seenKeys.has(keyLower) || seenLabels.has(labelUpper)) continue;
+    seenKeys.add(keyLower);
+    seenLabels.add(labelUpper);
+    merged.push({
+      label: labelUpper,
+      key: sp.canonicalKey || sp.name,
+      value: sp.valueMm,
+      status: sp.evidenceStatus === "EXPLICIT" || sp.evidenceStatus === "DERIVED" ? "MEASURED" : "ESTIMATED",
+      source: sp.sourceView || "engineering_drawing",
+      confidence: sp.confidence ?? 0.9,
+      reason: sp.rawText ? `Drawing: ${sp.rawText} (${sp.sourceView})` : `Extracted from ${sp.sourceView}`,
+    });
+  }
+
+  // Include individual stepped shaft/gear levels from axialSegments
+  const segs = analysis?.geometryRecipe?.axialSegments;
+  if (Array.isArray(segs) && segs.length > 1) {
+    segs.forEach((seg, idx) => {
+      const segDia = Math.round((seg.radius || 0) * 2 * 10) / 10;
+      const segLen = Math.round(Math.abs((seg.zEnd || 0) - (seg.zStart || 0)) * 10) / 10;
+      const diaLabel = `STEP ${idx + 1} Ø`;
+      if (segDia > 0 && !seenLabels.has(diaLabel)) {
+        seenLabels.add(diaLabel);
+        merged.push({
+          label: diaLabel,
+          key: `step_${idx + 1}_od`,
+          value: segDia,
+          status: "MEASURED",
+          source: "engineering_drawing",
+          confidence: 0.95,
+          reason: `${seg.label || `Level ${idx + 1}`} · length ${segLen} mm`,
+        });
+      }
+      const lenLabel = `STEP ${idx + 1} LEN`;
+      if (segLen > 0 && !seenLabels.has(lenLabel)) {
+        seenLabels.add(lenLabel);
+        merged.push({
+          label: lenLabel,
+          key: `step_${idx + 1}_len`,
+          value: segLen,
+          status: "MEASURED",
+          source: "engineering_drawing",
+          confidence: 0.95,
+          reason: `${seg.label || `Level ${idx + 1}`} · Ø${segDia} mm`,
+        });
+      }
+    });
+  }
+
+  return merged;
+}
+
+function baseDimensionList(analysis) {
   const dims = analysis?.dimensions || {};
   const teeth = analysis?.teeth;
   const paramConf = analysis?.parameterConfidence || {};

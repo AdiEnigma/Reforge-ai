@@ -1043,6 +1043,100 @@ export async function analyzeComponent({ images, reference, visionEvidence }) {
   throw err;
 }
 
+function drawingExtractionPrompt(preprocessed = [], reference = {}) {
+  const cvSummary = (preprocessed || []).map((p) => ({
+    index: p.index,
+    resolution: p.processedResolution,
+    skewCorrectedDeg: p.skewAngleDeg,
+    circlesDetected: p.circlesDetected,
+    viewRegions: (p.viewRegions || []).map((v) => ({
+      id: v.id,
+      bboxNorm: v.bboxNorm,
+      aspectRatio: v.aspectRatio,
+      isTitleBlockCandidate: v.isTitleBlockCandidate,
+      hatchingDetected: v.hatchingDetected,
+    })),
+  }));
+
+  return [
+    "You are an expert mechanical CAD & engineering drawing interpreter.",
+    "Analyze the uploaded 2D engineering / technical drawing(s) and extract EVERY readable specification into strict JSON.",
+    "",
+    "RULES:",
+    "1. Distinguish EXPLICIT (directly written/dimensioned on the drawing), DERIVED (calculated from explicit dimensions), INFERRED (interpreted from geometry/proportions), and UNKNOWN.",
+    "2. Never invent or guess illegible dimensions. Add missing/illegible dimensions to `unresolvedSpecifications`.",
+    "3. Do NOT confuse item numbers, balloon callouts, drawing/part numbers, or revision codes with geometric dimensions.",
+    "4. Record exact `rawText`, numeric `value`, `unit` (mm, in, cm, deg), `tolerance` (`plus`, `minus`, `text`), `sourceView` (`front`, `top`, `side`, `section`, `detail`, `isometric`, `title_block`), and `confidence` (0..1).",
+    "5. Correlate multiple views (front, top, side, section, isometric). Orthographic & sectional views take precedence over isometric.",
+    "6. Support composite mechanical components (e.g., plate with holes/slots/pockets, stepped shaft with grooves/threads/tapers, flange with bolt patterns, gear with teeth/module/bore/keyway, housing with ribs).",
+    "7. CRITICAL FOR STEPPED SHAFTS & GEAR SHAFTS: If the component has multiple cylindrical diameter levels/shoulders along its axis (e.g. a driving gear or pinion shaft with stepped hubs, bearing journals, collars, and a toothed gear section), list EVERY axial level in exact axial order in `axialSteps` (with its diameter, axial length, and `hasGearTeeth: true` + `teeth` + `module` + `helixAngle` on the toothed level(s)).",
+    "",
+    `Preprocessed OpenCV evidence: ${JSON.stringify(cvSummary)}`,
+    reference && Object.keys(reference).length ? `User-supplied reference overrides: ${JSON.stringify(reference)}` : "",
+    "",
+    "Return ONLY valid JSON with this structure:",
+    "{",
+    '  "componentType": string,',
+    '  "drawingType": "orthographic_multi_view" | "sectional" | "isometric" | "detail" | "single_view",',
+    '  "projectionConvention": "third_angle" | "first_angle" | "unknown",',
+    '  "units": "mm" | "in" | "cm",',
+    '  "scale": string,',
+    '  "material": string | null,',
+    '  "surfaceFinish": string | null,',
+    '  "notes": [string],',
+    '  "views": [{ "id": string, "viewType": string, "confidence": number, "hasHatching": boolean, "hasHiddenLines": boolean, "hasCenterlines": boolean }],',
+    '  "extractedDimensions": [{ "name": string, "rawText": string, "value": number | null, "unit": string, "tolerance": { "plus": number | null, "minus": number | null, "text": string | null }, "sourceView": string, "evidenceStatus": "EXPLICIT" | "DERIVED" | "INFERRED" | "UNKNOWN", "confidence": number }],',
+    '  "features": [{ "type": string, "count": number, "diameter": number | null, "width": number | null, "length": number | null, "depth": number | null, "patternRadius": number | null, "position": [number, number] | null, "unit": string, "sourceView": string, "evidenceStatus": "EXPLICIT" | "DERIVED" | "INFERRED" | "UNKNOWN", "confidence": number }],',
+    '  "axialSteps": [{ "diameter": number, "length": number, "taperEndDiameter": number | null, "unit": string, "hasGearTeeth": boolean, "teeth": number | null, "module": number | null, "helixAngle": number | null, "hasThread": boolean, "hasGroove": boolean, "hasKeyway": boolean }],',
+    '  "gearParams": { "teeth": number | null, "module": number | null, "pressureAngle": number | null, "helixAngle": number | null, "pitchDiameter": number | null, "faceWidth": number | null } | null,',
+    '  "gdAndT": [{ "symbol": string, "value": string, "datum": string | null, "featureRef": string | null }],',
+    '  "unresolvedSpecifications": [string]',
+    "}",
+  ].filter(Boolean).join("\n");
+}
+
+export async function analyzeEngineeringDrawing({ images, preprocessed = [], reference = {} }) {
+  const genAI = client();
+  const parts = [];
+  for (let i = 0; i < images.length; i += 1) {
+    const pre = preprocessed[i];
+    // Send enhanced drawing if available alongside original for maximum OCR + line clarity
+    if (pre?.enhancedImageBase64) {
+      parts.push({ inlineData: { data: pre.enhancedImageBase64, mimeType: pre.enhancedMimeType || "image/png" } });
+    } else {
+      parts.push({ inlineData: { data: images[i].data, mimeType: images[i].mimeType } });
+    }
+  }
+  parts.push({ text: drawingExtractionPrompt(preprocessed, reference) });
+
+  const candidateModels = getCandidateModels();
+  let lastError = null;
+  for (const modelName of candidateModels) {
+    try {
+      const targetModel = model(genAI, modelName);
+      const result = await withTimeout(
+        targetModel.generateContent({
+          contents: [{ role: "user", parts }],
+          generationConfig: { responseMimeType: "application/json", temperature: 0.15 },
+        }),
+        GEMINI_REQUEST_TIMEOUT_MS,
+        `Gemini drawing analysis (${modelName})`
+      );
+      return JSON.parse(stripFences(result.response.text()));
+    } catch (modelError) {
+      lastError = modelError;
+      const errMsg = String(modelError?.message || modelError).toLowerCase();
+      if (errMsg.includes("api key not valid") || errMsg.includes("401") || errMsg.includes("403")) {
+        const err = new Error("Invalid or unauthorized Gemini API key. Check GEMINI_API_KEY in backend/.env.local.");
+        err.status = 401;
+        throw err;
+      }
+      console.warn(`[gemini-drawing] Model ${modelName} failed (${errMsg.slice(0, 120)}); trying next candidate.`);
+    }
+  }
+  throw lastError || new Error("All candidate Gemini models failed during engineering drawing extraction.");
+}
+
 function chatSystemInstruction(engineeringContext) {
   const contextJson =
     engineeringContext && typeof engineeringContext === "object" && Object.keys(engineeringContext).length

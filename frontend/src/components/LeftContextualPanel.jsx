@@ -58,6 +58,8 @@ export function LeftContextualPanel({
   onHoverFeature,
   dims,
   onToggleDims,
+  onRebuildFromSpec,
+  isRebuildingSpec = false,
   // Machinery / Components Props
   machineryState,
   setMachineryState,
@@ -336,6 +338,8 @@ export function LeftContextualPanel({
             onHoverFeature={onHoverFeature}
             dims={dims}
             onToggleDims={onToggleDims}
+            onRebuildFromSpec={onRebuildFromSpec}
+            isRebuildingSpec={isRebuildingSpec}
           />
         )}
 

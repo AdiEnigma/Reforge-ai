@@ -92,6 +92,10 @@ function loadImageElement(src) {
 async function compressImageFile(file) {
   const dataUrl = await readFileAsDataURL(file);
   const originalMime = String(file.type || "image/png").toLowerCase();
+  if (originalMime === "application/pdf" || /\.pdf$/i.test(file.name || "")) {
+    const comma = dataUrl.indexOf(",");
+    return { mimeType: "application/pdf", data: dataUrl.slice(comma + 1) };
+  }
   const isAvif = originalMime === "image/avif" || /\.avif$/i.test(file.name || "");
   let img;
   try {
@@ -240,6 +244,28 @@ async function postNdjson(url, body, { onEvent, signal, attempt = 1 } = {}) {
   }
 }
 
+export async function classifyInput(images, options = {}) {
+  const { signal } = options;
+  if (!Array.isArray(images) || images.length === 0) return null;
+  const payloads = await Promise.all(images.map(({ file }) => fileToPayload(file)));
+  return postJson("/api/classify-input", { images: payloads }, { signal });
+}
+
+export async function rebuildFromDrawingSpec({
+  engineeringSpec,
+  specOverrides = null,
+  inputClassification = null,
+  inputFilenames = [],
+  workbenchId = null,
+}, options = {}) {
+  const { signal } = options;
+  return postJson(
+    "/api/drawing/rebuild-from-spec",
+    { engineeringSpec, specOverrides, inputClassification, inputFilenames, workbenchId },
+    { signal }
+  );
+}
+
 export async function analyzeComponent(images, reference, options = {}) {
   const {
     onProgress,
@@ -248,6 +274,8 @@ export async function analyzeComponent(images, reference, options = {}) {
     includeCondition = false,
     generationType = "generate",
     workbenchId = null,
+    inputModeOverride = null,
+    specOverrides = null,
   } = options;
   const totalImages = Array.isArray(images) ? images.length : 0;
 
@@ -285,7 +313,16 @@ export async function analyzeComponent(images, reference, options = {}) {
     try {
       const result = await postNdjson(
         "/api/analyze-component/stream",
-        { images: payloads, reference, includeCondition, generationType, inputFilenames, workbenchId },
+        {
+          images: payloads,
+          reference,
+          includeCondition,
+          generationType,
+          inputFilenames,
+          workbenchId,
+          ...(inputModeOverride ? { inputModeOverride } : {}),
+          ...(specOverrides ? { specOverrides } : {}),
+        },
         { onEvent: onProgress, signal, attempt }
       );
       if (!result || !result.analysis) throw new ApiError("Server returned no analysis.", 502);

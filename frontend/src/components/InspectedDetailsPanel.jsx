@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { dimensionList, resolveLabel } from '../lib/reconstruct.js';
 import { ToothCountOverlay } from './ToothCountOverlay.jsx';
 
@@ -43,7 +43,13 @@ export function InspectedDetailsPanel({
   dims: dimsActive = false,
   onToggleDims,
   images = [],
+  onRebuildFromSpec,
+  isRebuildingSpec = false,
 }) {
+  const [specEdits, setSpecEdits] = useState({});
+  useEffect(() => {
+    setSpecEdits({});
+  }, [analysis?.generationId]);
   if (!analysis) {
     return (
       <div className="context-tool-empty">
@@ -230,6 +236,89 @@ export function InspectedDetailsPanel({
                 <span key={i} className="uncertainty-tag" title={u}>{u}</span>
               ))}
             </div>
+          )}
+        </div>
+      )}
+
+      {/* 5. Engineering Drawing Specification & User-Correction Editor */}
+      {analysis.engineeringSpec && (
+        <div className="inspection-dims-section" style={{ marginTop: 10 }}>
+          <div className="inspection-block-heading">
+            <div className="heading-left">
+              <Icon>draw</Icon>
+              <span>ENGINEERING DRAWING SPEC</span>
+            </div>
+          </div>
+          <div className="inspection-meta-pills" style={{ marginBottom: 8 }}>
+            <span className="meta-pill"><strong>LAYOUT:</strong> {analysis.engineeringSpec.drawingType}</span>
+            <span className="meta-pill"><strong>PROJ:</strong> {analysis.engineeringSpec.projectionConvention}</span>
+            <span className="meta-pill"><strong>SCALE:</strong> {analysis.engineeringSpec.scale}</span>
+            <span className="meta-pill"><strong>VIEWS:</strong> {(analysis.engineeringSpec.views || []).map((v) => v.viewType).join(', ') || '1'}</span>
+          </div>
+
+          {(analysis.engineeringSpec.specifications || []).length > 0 && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+              {analysis.engineeringSpec.specifications.map((sp) => {
+                const draftVal = specEdits[sp.canonicalKey] ?? (sp.valueMm != null ? String(sp.valueMm) : '');
+                const changed = specEdits[sp.canonicalKey] !== undefined && specEdits[sp.canonicalKey] !== String(sp.valueMm ?? '');
+                return (
+                  <div
+                    key={sp.id}
+                    style={{
+                      display: 'grid',
+                      gridTemplateColumns: '1fr 82px',
+                      gap: 6,
+                      alignItems: 'center',
+                      padding: '4px 6px',
+                      border: '1px solid var(--border-subtle, rgba(255,255,255,0.12))',
+                      borderRadius: 4,
+                      fontSize: 11,
+                    }}
+                  >
+                    <div>
+                      <div style={{ fontWeight: 600 }}>
+                        {sp.name}{' '}
+                        <span style={{ opacity: 0.75, fontSize: 10 }}>
+                          [{sp.evidenceStatus}] · {sp.sourceView}
+                        </span>
+                      </div>
+                      <div style={{ opacity: 0.75, fontSize: 10 }}>
+                        Extracted: {sp.rawText || '—'}
+                        {sp.isUserCorrected && ` → Corrected: ${sp.userCorrectedValueMm} mm`}
+                        {sp.tolerance?.text && ` (${sp.tolerance.text})`}
+                      </div>
+                    </div>
+                    <input
+                      type="text"
+                      inputMode="decimal"
+                      aria-label={`Correct ${sp.name}`}
+                      value={draftVal}
+                      onChange={(e) => setSpecEdits((prev) => ({ ...prev, [sp.canonicalKey]: e.target.value }))}
+                      style={{
+                        width: '100%',
+                        padding: '3px 5px',
+                        fontSize: 11,
+                        borderRadius: 3,
+                        border: changed ? '1px solid #f59e0b' : '1px solid rgba(148,163,184,0.35)',
+                        background: 'transparent',
+                        color: 'inherit',
+                      }}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {onRebuildFromSpec && (
+            <button
+              className="secondary"
+              style={{ marginTop: 8, width: '100%', fontSize: 11 }}
+              disabled={isRebuildingSpec || Object.keys(specEdits).length === 0}
+              onClick={() => onRebuildFromSpec(analysis.engineeringSpec, specEdits)}
+            >
+              {isRebuildingSpec ? 'REBUILDING 3D CAD…' : 'REBUILD 3D FROM CORRECTED SPEC'}
+            </button>
           )}
         </div>
       )}

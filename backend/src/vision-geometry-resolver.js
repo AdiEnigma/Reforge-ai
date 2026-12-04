@@ -837,7 +837,9 @@ export function resolveGeometryFromVision(visionResult, reference = {}) {
       || (typeof ref.teeth === 'number' && typeof ref.outerDiameter === 'number');
     const confidence = hasStrongSymmetry ? 0.94 : 0.82;
     const maxAspectRatio = obs?.aspectRatios?.length ? Math.max(...obs.aspectRatios) : 1.0;
-    const isElongated = maxAspectRatio >= 1.75;
+    const hasCircularView = obs?.aspectRatios?.some((r) => r > 0 && r < 1.35);
+    // A thin side-view of a flat gear has high aspect ratio, but paired top-down circular views prove it is a flat gear, not a pinion shaft.
+    const isElongated = maxAspectRatio >= 1.75 && !hasCircularView;
     const explicitGearType = typeof ref.gearType === 'string' ? normalizeGearType(ref.gearType) : null;
     const pinionCompatible = !explicitGearType || ['spur', 'helical', 'pinion'].includes(explicitGearType);
 

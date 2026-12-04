@@ -14,7 +14,7 @@ import {
   serializeWorkbenchState,
   deserializeWorkbenchState,
 } from './lib/workbench-api.js';
-import { analyzeComponent, analyzeCondition, sendChatMessage, isCancellationError } from "./lib/api.js";
+import { analyzeComponent, analyzeCondition, sendChatMessage, isCancellationError, classifyInput, rebuildFromDrawingSpec } from "./lib/api.js";
 import { fetchManufacturingIntelligence } from './lib/manufacturing.js';
 import { fetchMaterialAlternatives } from './lib/material-comparison.js';
 import { normalizeFeatures } from './lib/features.js';
@@ -1316,6 +1316,8 @@ function Upload() {
 
   const [activeUploadSlot, setActiveUploadSlot] = useState('primary'); // 'primary' | 'companion' | 'surroundings'
   const [error, setError] = useState('');
+  const [inputClassification, setInputClassification] = useState(null);
+  const [inputModeOverride, setInputModeOverride] = useState(null);
   const reference = reconstructionReference;
   const setReference = setReconstructionReference;
   const busy = stage === 'analysing';
@@ -1332,14 +1334,14 @@ function Upload() {
     if (!files || !files.length) return;
     const MAX_FILES_PER_SLOT = 8;
     const MAX_FILE_BYTES = 30 * 1024 * 1024;
-    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif']);
+    const allowedTypes = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/bmp', 'image/avif', 'application/pdf']);
     const incoming = [...files];
     const accepted = [];
     const rejected = [];
 
     for (const f of incoming) {
       const type = String(f.type || '').toLowerCase();
-      const nameOk = /\.(png|jpe?g|webp|gif|bmp|avif)$/i.test(f.name || '');
+      const nameOk = /\.(png|jpe?g|webp|gif|bmp|avif|pdf)$/i.test(f.name || '');
       if (!(allowedTypes.has(type) || (type.startsWith('image/') && nameOk) || (!type && nameOk))) {
         rejected.push(`${f.name || 'file'}: unsupported type`);
         continue;
@@ -1379,6 +1381,10 @@ function Upload() {
         setImages(next.primaryGear?.images || []);
         return next;
       });
+      setInputModeOverride(null);
+      classifyInput(toAdd.map((file) => ({ file }))).then((cls) => {
+        if (cls) setInputClassification(cls);
+      }).catch(() => {});
     } else if (slot === 'companion') {
       setMachineryState((prevState) => {
         if (!prevState.companionGear) {
@@ -1412,7 +1418,7 @@ function Upload() {
       return;
     }
     setError('');
-    startReconstruction();
+    startReconstruction(inputModeOverride);
   };
 
   const primaryCount = primary?.images?.length || 0;
@@ -1471,14 +1477,14 @@ function Upload() {
             >
               <Icon>add_photo_alternate</Icon>
               <h2>Drop Primary Gear images here</h2>
-              <p>Main component being reconstructed · PNG, JPG, WEBP or GIF</p>
+              <p>Main component photo or 2D engineering drawing · PNG, JPG, WEBP, GIF or PDF</p>
               <button className="secondary" onClick={() => inputPrimary.current.click()}>
-                SELECT PRIMARY IMAGES
+                SELECT PRIMARY IMAGES / DRAWING
               </button>
               <input
                 ref={inputPrimary}
                 type="file"
-                accept="image/*"
+                accept="image/*,application/pdf"
                 multiple
                 hidden
                 onChange={(e) => {
@@ -1590,6 +1596,37 @@ function Upload() {
           </section>
         )}
 
+        {inputClassification && primaryCount > 0 && (
+          <div className="input-classification-banner" style={{ margin: '10px 0', padding: '8px 12px', borderRadius: 6, border: '1px solid rgba(148,163,184,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, fontSize: 12 }}>
+            <span>
+              <strong>Detected Input:</strong>{' '}
+              {(inputModeOverride || inputClassification.classification) === 'ENGINEERING_DRAWING'
+                ? 'Engineering Drawing (CAD Spec Pipeline)'
+                : (inputModeOverride || inputClassification.classification) === 'OBJECT_IMAGE'
+                  ? 'Physical Object Image (Vision-to-3D Pipeline)'
+                  : 'Ambiguous Input — please confirm pipeline'}
+              {typeof inputClassification.confidence === 'number' && ` (${Math.round(inputClassification.confidence * 100)}% conf.)`}
+            </span>
+            <span style={{ display: 'flex', gap: 6 }}>
+              <button
+                type="button"
+                className="secondary"
+                style={{ padding: '3px 8px', fontSize: 11, opacity: (inputModeOverride || inputClassification.classification) === 'OBJECT_IMAGE' ? 1 : 0.7 }}
+                onClick={() => setInputModeOverride('OBJECT_IMAGE')}
+              >
+                Object Photo
+              </button>
+              <button
+                type="button"
+                className="secondary"
+                style={{ padding: '3px 8px', fontSize: 11, opacity: (inputModeOverride || inputClassification.classification) === 'ENGINEERING_DRAWING' ? 1 : 0.7 }}
+                onClick={() => setInputModeOverride('ENGINEERING_DRAWING')}
+              >
+                Engineering Drawing
+              </button>
+            </span>
+          </div>
+        )}
         {error && <p className="error" role="alert">{error}</p>}
         {busy && <ProgressStepper index={1} />}
         <ReconstructionProgress
@@ -2312,6 +2349,8 @@ function Workbench() {
     setSelectedComponentIds,
     handleRegenerate,
     isRegenerating,
+    handleRebuildFromSpec,
+    isRebuildingSpec,
     isDirty,
     lastAnalyzedSnapshot,
     setLastAnalyzedSnapshot,
@@ -3377,6 +3416,8 @@ function Workbench() {
               onHoverFeature={setHoveredFeatureId}
               dims={dims}
               onToggleDims={() => setDims(d => !d)}
+              onRebuildFromSpec={handleRebuildFromSpec}
+              isRebuildingSpec={isRebuildingSpec}
               machineryState={machineryState}
               setMachineryState={setMachineryState}
               activeComponentId={activeComponentId}
@@ -4188,6 +4229,7 @@ function App() {
   const [activeComponentId, setActiveComponentId] = useState('comp-primary-gear');
   const [selectedComponentIds, setSelectedComponentIds] = useState(['comp-primary-gear']);
   const [isRegenerating, setIsRegenerating] = useState(false);
+  const [isRebuildingSpec, setIsRebuildingSpec] = useState(false);
 
   // Persistence State
   const [currentWorkbenchId, setCurrentWorkbenchId] = useState(() => {
@@ -4394,7 +4436,7 @@ function App() {
     setStage('idle');
   }, [applyReconstructionProgress]);
 
-  const startReconstruction = useCallback(async () => {
+  const startReconstruction = useCallback(async (inputModeOverride = null) => {
     const primary = machineryState?.primaryGear;
     const companion = machineryState?.companionGear;
     if (!primary?.images?.length) return;
@@ -4414,6 +4456,7 @@ function App() {
       const pAnalysis = await analyzeComponent(primary.images, primaryRef, {
         onProgress: (event) => applyReconstructionProgress({ ...event, attempt }),
         signal: controller.signal,
+        inputModeOverride,
         // The backend already retries model candidates and optional services.
         // A whole-pipeline retry here duplicates every expensive stage.
         retries: 0,
@@ -4677,6 +4720,41 @@ function App() {
     if (result) setAnalysisVersion(v => v + 1);
   }, []);
 
+  const handleRebuildFromSpec = useCallback(async (engineeringSpec, specOverrides) => {
+    if (!engineeringSpec || isRebuildingSpec) return;
+    setIsRebuildingSpec(true);
+    try {
+      const rebuilt = await rebuildFromDrawingSpec({
+        engineeringSpec,
+        specOverrides,
+        inputClassification: analysis?.inputClassification || null,
+        workbenchId: currentWorkbenchId || null,
+      });
+      if (rebuilt?.analysis) {
+        const merged = {
+          ...rebuilt.analysis,
+          generationId: rebuilt.generationId || null,
+          generationType: rebuilt.generationType || 'regenerate',
+          generationMetrics: rebuilt.generationMetrics || null,
+          solverMode: rebuilt.solverMode || 'engineering_drawing',
+        };
+        setAnalysis(merged);
+        setMachineryState((prev) => {
+          if (!prev?.primaryGear) return prev;
+          return {
+            ...prev,
+            primaryGear: {
+              ...prev.primaryGear,
+              analysis: merged,
+            },
+          };
+        });
+      }
+    } finally {
+      setIsRebuildingSpec(false);
+    }
+  }, [isRebuildingSpec, analysis, currentWorkbenchId, setAnalysis, setMachineryState]);
+
   const value = useMemo(() => ({
     page, setPage,
     images, setImages: updateImages,
@@ -4698,6 +4776,8 @@ function App() {
     selectedComponentIds, setSelectedComponentIds,
     handleRegenerate,
     isRegenerating,
+    handleRebuildFromSpec,
+    isRebuildingSpec,
     isDirty,
     theme,
     toggleTheme,
@@ -4714,7 +4794,7 @@ function App() {
     startReconstruction, cancelReconstruction, retryReconstruction, isReconstructionCancelled,
     ensureConditionAssessment,
     machineryState, lastAnalyzedSnapshot, viewMode, activeComponentId,
-    selectedComponentIds, handleRegenerate, isRegenerating, isDirty,
+    selectedComponentIds, handleRegenerate, isRegenerating, handleRebuildFromSpec, isRebuildingSpec, isDirty,
     theme, toggleTheme, currentWorkbenchId, currentWorkbenchName, saveStatus,
     ensureWorkbench, saveCurrentWorkbench, resumeWorkbench, startNewReconstruction,
   ]);
